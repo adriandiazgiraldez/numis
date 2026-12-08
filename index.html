@@ -756,6 +756,46 @@
       color: #1e293b;
       font-weight: 700;
     }
+    @media (max-width: 768px) {
+      .detail-table,
+      .detail-table tbody {
+        display: block;
+        width: 100%;
+      }
+      .detail-table tr {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        border-bottom: 1px solid #f1f5f9;
+      }
+      .detail-table td {
+        border-bottom: none;
+      }
+      .detail-table td.lbl {
+        width: 38%;
+        flex-shrink: 0;
+      }
+      .detail-table td.val {
+        flex: 1;
+      }
+      .detail-table tr.detail-row-full {
+        display: block;
+        padding: 8px 0;
+      }
+      .detail-table tr.detail-row-full td.lbl {
+        display: block;
+        width: 100%;
+        padding: 0 4px 4px 4px;
+      }
+      .detail-table tr.detail-row-full td.val {
+        display: block;
+        width: 100%;
+        padding: 0 4px;
+        font-size: 1.12rem !important;
+        line-height: 1.55 !important;
+        text-align: justify;
+      }
+    }
     .detail-actions {
       display: flex;
       gap: 10px;
@@ -1170,11 +1210,11 @@
           <td class="lbl">Valor Real / Est.:</td>
           <td class="val"><span id="d_vreal">2.00 €</span> / <span id="d_vest" style="color:var(--accent);">-</span></td>
         </tr>
-        <tr>
+        <tr class="detail-row-full">
           <td class="lbl">Descripción:</td>
           <td class="val" id="d_desc" style="font-weight:400; font-size:1rem; line-height:1.45;">-</td>
         </tr>
-        <tr>
+        <tr class="detail-row-full">
           <td class="lbl">Observaciones:</td>
           <td class="val" id="d_obs" style="font-weight:400; font-size:1rem; line-height:1.45;">-</td>
         </tr>
