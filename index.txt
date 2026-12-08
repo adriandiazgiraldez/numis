@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Numis - Catálogo 2€</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --holder-bg: #fbfbfb;
+      --holder-border: #c8c8c8;
+      --primary: #1e3a8a;
+      --accent: #15803d;
+      --staple: #888888;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: #222; min-height: 100vh; }
+
+    /* Cabecera / Buscador */
+    header {
+      background: var(--primary);
+      color: white;
+      padding: 0.8rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .top-bar h1 {
+      font-size: 1.3rem;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-add {
+      background: var(--accent);
+      border: none;
+      color: white;
+      padding: 8px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .btn-add:disabled {
+      background: #9ca3af !important;
+      cursor: not-allowed;
+    }
+
+    .search-bar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .search-bar input {
+      width: 100%;
+      padding: 10px 38px 10px 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      outline: none;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      font-size: 1.1rem;
+      color: #888;
+      cursor: pointer;
+      display: none;
+      line-height: 1;
+    }
+
+    /* Contenedor Principal */
+    .container {
+      max-width: 1200px;
+      margin: 15px auto;
+      padding: 0 12px;
+    }
+
+    /* VISTA ESCRITORIO: Blíster clasificador (4 Columnas) */
+    .blister-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      background: #e2e8f0;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .coin-holder {
+      background: var(--holder-bg);
+      border: 2px solid var(--holder-border);
+      border-radius: 4px;
+      aspect-ratio: 1 / 1.18;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 8px;
+      box-shadow: 2px 4px 8px rgba(0,0,0,0.12);
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .coin-holder:hover {
+      transform: translateY(-2px);
+      box-shadow: 2px 6px 12px rgba(0,0,0,0.18);
+    }
+
+    .coin-holder::before, .coin-holder::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 2px;
+      background: var(--staple);
+    }
+    .coin-holder::before { top: 4px; left: 8px; }
+    .coin-holder::after { top: 4px; right: 8px; }
+
+    .holder-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem; /* Texto de cabecera más grande */
+      font-weight: 800;
+      color: #1e293b;
+      padding: 0 4px;
+    }
+
+    .circle-window {
+      width: 165px; /* Círculo agrandado */
+      height: 165px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px dashed #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.25);
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    .circle-window img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+
+    /* Zoom flotante en escritorio al pasar el ratón */
+    @media (hover: hover) and (pointer: fine) {
+      .circle-window:hover img {
+        transform: scale(2.1);
+        z-index: 150;
+        box-shadow: 0 12px 28px rgba(0,0,0,0.5);
+        border-radius: 50%;
+      }
+    }
+
+    .holder-prices {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 6px 0 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      user-select: none;
+    }
+
+    .price-estimado {
+      color: #2563eb; /* Estimado a la izquierda en azul */
+    }
+
+    .price-real {
+      color: #15803d; /* Real a la derecha en verde */
+    }
+
+    .holder-prices {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3px 6px 0 6px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      user-select: none;
+    }
+
+    .price-estimado {
+      color: #2563eb; /* Estimado a la izquierda en azul */
+    }
+
+    .price-real {
+      color: #15803d; /* Real a la derecha en verde */
+    }
+
+    .holder-footer {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      line-height: 1.25;
+      color: #0f172a;
+      width: 100%;
+      padding: 2px 2px 0 2px;
+      word-break: break-word;
+    }
+
+    .flag-svg {
+      width: 28px; /* Bandera más grande */
+      height: 19px;
+      border-radius: 3px;
+      object-fit: cover;
+      vertical-align: middle;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      margin-right: 4px;
+    }
+
+    /* Modal Visor Zoom (para móviles y tablets) */
+    .img-zoom-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 400;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .img-zoom-container {
+      width: min(85vw, 360px);
+      height: min(85vw, 360px);
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      box-shadow: 0 0 35px rgba(255,255,255,0.25);
+      overflow: hidden;
+      background: #000;
+      animation: zoomInAnim 0.2s ease-out;
+    }
+
+    .img-zoom-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    @keyframes zoomInAnim {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .mobile-details { display: none; }
+
+    /* VISTA MÓVIL */
+    @media (max-width: 768px) {
+      .blister-grid {
+        display: flex;
+        flex-direction: column;
+        background: transparent;
+        padding: 0;
+        gap: 10px;
+        box-shadow: none;
+      }
+
+      .coin-holder {
+        flex-direction: row;
+        aspect-ratio: auto;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: var(--card-bg);
+        border: 1px solid #ddd;
+        align-items: center;
+      }
+
+      .coin-holder::before, .coin-holder::after { display: none; }
+
+      .circle-window {
+        width: 80px;
+        height: 80px;
+        min-width: 80px;
+        margin-right: 12px;
+      }
+
+      .holder-header, .holder-footer, .holder-prices { display: none; }
+
+      .mobile-details {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        gap: 4px;
+        font-size: 0.85rem;
+      }
+
+      .mobile-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+        line-height: 1.2;
+      }
+
+      .mobile-meta {
+        color: #555;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .mobile-val {
+        color: var(--accent);
+        font-weight: 700;
+        font-size: 0.85rem;
+        align-self: flex-start;
+      }
+    }
+
+    /* Modal Formulario */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.65);
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      padding: 12px;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.78rem; font-weight: bold; margin-bottom: 3px; color: #444; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 0.95rem;
+    }
+
+    /* ESTILO DE LA CAJA DE SIGNATURA TRIPARTITA */
+    .signatura-box-container {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      padding: 12px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .signatura-box-container.error-duplicado {
+      background-color: #fee2e2;
+      border-color: #ef4444;
+    }
+
+    .sig-input-num {
+      width: 58px;
+      height: 48px;
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #1e293b;
+      outline: none;
+    }
+    .sig-input-num:focus { border-color: var(--primary); }
+
+    .sig-separator {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #64748b;
+      user-select: none;
+    }
+
+    /* Botón dial táctil */
+    .sig-dial-btn {
+      width: 58px;
+      height: 48px;
+      background: #ffffff;
+      border: 2px solid #94a3b8;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #1e293b;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .sig-dial-btn:active {
+      transform: scale(0.96);
+      border-color: var(--primary);
+    }
+
+    #sigErrorMsg {
+      display: none;
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 5px;
+      text-align: center;
+    }
+
+    /* Popup flotante tipo Dial/Rueda */
+    .dial-picker-popup {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 300;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dial-wheel {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+      width: 260px;
+      text-align: center;
+    }
+
+    .dial-wheel h4 {
+      margin-bottom: 12px;
+      font-size: 1rem;
+      color: #333;
+    }
+
+    .dial-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .dial-grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    .dial-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .dial-opt {
+      padding: 12px 0;
+      font-size: 1.3rem;
+      font-weight: bold;
+      border-radius: 8px;
+      background: #f1f5f9;
+      border: 2px solid #cbd5e1;
+      cursor: pointer;
+      color: #1e293b;
+    }
+    .dial-opt:active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
+    #loading {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+      font-weight: 600;
+    }
+
+    /* Modal Detalle Moneda (Fondo difuminado y centrado) */
+    .detail-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 250;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .detail-card {
+      background: #ffffff;
+      border-radius: 16px;
+      width: 95%;
+      max-width: 820px; /* Más ancha para ver todo sin scroll */
+      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+      position: relative;
+      padding: 22px 26px;
+      overflow: visible; /* Elimina la barra de scroll */
+    }
+
+    /* Distribución en 2 columnas para no necesitar scroll vertical */
+    @media (min-width: 650px) {
+      .detail-card {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        grid-template-rows: auto 1fr auto;
+        column-gap: 22px;
+        align-items: start;
+      }
+      .detail-card .detail-close-btn {
+        top: 12px;
+        right: 12px;
+      }
+      .detail-card .detail-img-box {
+        grid-column: 1;
+        grid-row: 1;
+        width: 130px;
+        height: 130px;
+        margin: 0 auto 10px auto;
+      }
+      .detail-card .detail-title {
+        grid-column: 2;
+        grid-row: 1;
+        text-align: left;
+        margin-bottom: 8px;
+        padding-right: 32px;
+      }
+      .detail-card .detail-table {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        margin-bottom: 8px;
+        font-size: 0.84rem;
+      }
+      .detail-card .detail-actions {
+        grid-column: 1 / -1;
+        grid-row: 3;
+        margin-top: 6px;
+      }
+    }
+    .detail-close-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .detail-img-box {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 3px dashed #cbd5e1;
+      margin: 8px auto 14px auto;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fafafa;
+      box-shadow: inset 0 0 12px rgba(0,0,0,0.15);
+    }
+    .detail-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .detail-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-align: center;
+      color: #0f172a;
+      line-height: 1.3;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+    .detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+    .detail-table td {
+      padding: 6px 4px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .detail-table td.lbl {
+      color: #64748b;
+      font-weight: 600;
+      width: 38%;
+    }
+    .detail-table td.val {
+      color: #1e293b;
+      font-weight: 700;
+    }
+    .detail-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .btn-edit-action {
+      flex: 1;
+      background: #2563eb;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-del-action {
+      flex: 1;
+      background: #dc2626;
+      color: white;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="top-bar">
+      <h1>🪙 Numis</h1>
+      <button class="btn-add" onclick="abrirModal()">+ Moneda</button>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Buscar por título, país, signatura o año..." oninput="filtrarMonedas()">
+      <button id="clearBtn" class="clear-btn" onclick="limpiarBuscador()">✖</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="loading">Sincronizando con Google Sheets...</div>
+    <div class="blister-grid" id="gridContainer"></div>
+  </div>
+
+  <!-- Formulario Modal para Añadir Moneda -->
+  <div class="modal" id="modalMoneda">
+    <div class="modal-content">
+      <h3 style="margin-bottom:15px; font-size: 1.15rem;">Añadir Moneda al Blíster</h3>
+      <form id="coinForm" onsubmit="guardarMoneda(event)">
+        
+        <!-- Casilla de Signatura Segmentada -->
+        <div class="form-group">
+          <label>Signatura (Hoja - Fila / Columna):</label>
+          <div class="signatura-box-container" id="sigContainer">
+            <!-- Caja 1: Hoja (01-99) -->
+            <input type="text" id="sig_hoja" class="sig-input-num" inputmode="numeric" maxlength="2" placeholder="01" oninput="validarHoja(this)" onblur="formatearHoja(this)" required>
+            
+            <span class="sig-separator">-</span>
+
+            <!-- Caja 2: Fila (Dial A-E) -->
+            <div id="sig_fila" class="sig-dial-btn" onclick="abrirDial('fila')">A</div>
+
+            <span class="sig-separator">/</span>
+
+            <!-- Caja 3: Columna (Dial 1-4) -->
+            <div id="sig_col" class="sig-dial-btn" onclick="abrirDial('col')">1</div>
+          </div>
+          <div id="sigErrorMsg">⚠️ Esta signatura ya existe en tu catálogo.</div>
+        </div>
+
+        <div class="form-group">
+          <label>Título de la moneda (en mayúsculas)</label>
+          <input type="text" id="f_titulo" style="text-transform:uppercase" required>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <div class="form-group" style="flex:1;">
+            <label>Año</label>
+            <input type="number" id="f_ano" inputmode="numeric" min="2004" max="2030" value="2024" required>
+          </div>
+          <div class="form-group" style="flex:1.2;">
+            <label>País</label>
+            <select id="f_pais" required>
+              <option value="es">España (ES)</option>
+              <option value="de">Alemania (DE)</option>
+              <option value="fr">Francia (FR)</option>
+              <option value="it">Italia (IT)</option>
+              <option value="pt">Portugal (PT)</option>
+              <option value="at">Austria (AT)</option>
+              <option value="be">Bélgica (BE)</option>
+              <option value="nl">Países Bajos (NL)</option>
+              <option value="gr">Grecia (GR)</option>
+              <option value="fi">Finlandia (FI)</option>
+              <option value="ie">Irlanda (IE)</option>
+              <option value="sk">Eslovaquia (SK)</option>
+              <option value="si">Eslovenia (SI)</option>
+              <option value="ee">Estonia (EE)</option>
+              <option value="lv">Letonia (LV)</option>
+              <option value="lt">Lituania (LT)</option>
+              <option value="cy">Chipre (CY)</option>
+              <option value="mt">Malta (MT)</option>
+              <option value="lu">Luxemburgo (LU)</option>
+              <option value="hr">Croacia (HR)</option>
+              <option value="ad">Andorra (AD)</option>
+              <option value="mc">Mónaco (MC)</option>
+              <option value="sm">San Marino (SM)</option>
+              <option value="va">Vaticano (VA)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Foto (Cámara móvil / Archivo local)</label>
+          <input type="file" id="f_file" accept="image/*" capture="environment" onchange="procesarArchivo(event)">
+          <label style="margin-top:6px;">O URL de imagen directa / Google Drive</label>
+          <input type="url" id="f_url" placeholder="https://...">
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <div class="form-group" style="flex:1;">
+            <label>Valor Real (€)</label>
+            <input type="number" id="f_vreal" inputmode="decimal" step="0.01" value="2.00" required>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Valor Estimado (€)</label>
+            <input type="number" id="f_vest" inputmode="decimal" step="0.01" placeholder="Ej: 3.50">
+          </div>
+          <div class="form-group" style="flex:1.2;">
+            <label>Fecha Adquisición</label>
+            <input type="date" id="f_fecha_adq">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px;">
+          <div class="form-group" style="flex:1;">
+            <label>Estado</label>
+            <select id="f_estado">
+              <option value="SC">SC (Sin Circular / UNC)</option>
+              <option value="S/C">S/C (Casi Sin Circular)</option>
+              <option value="EBC">EBC (Excelente Buena Conservación)</option>
+              <option value="MBC">MBC (Muy Buena Conservación)</option>
+              <option value="BC">BC (Buena Conservación)</option>
+              <option value="Proof">Proof (Fondo Espejo)</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex:1;">
+            <label>Categoría</label>
+            <div style="display:flex; gap:4px;">
+              <select id="f_cat_select" onchange="gestionarSeleccionCategoria(this)"></select>
+              <input type="text" id="f_cat_nueva" placeholder="Nueva..." style="display:none;" onblur="cerrarNuevaCategoria(this)">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Descripción</label>
+          <textarea id="f_desc" rows="2" placeholder="Motivo de la emisión..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Observaciones</label>
+          <textarea id="f_obs" rows="2" placeholder="Variante, tirada, ceca..."></textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+          <button type="button" onclick="cerrarModal()" style="padding:8px 14px; border:none; background:#e2e8f0; border-radius:6px; cursor:pointer;">Cancelar</button>
+          <button type="submit" class="btn-add" id="btnGuardar">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detalle Centrado con Fondo Difuminado -->
+  <div class="detail-overlay" id="modalDetalle" onclick="cerrarModalDetalle(event)">
+    <div class="detail-card">
+      <button class="detail-close-btn" onclick="cerrarModalDetalleDirecto()">✕</button>
+      <div class="detail-img-box">
+        <img id="d_foto" src="" alt="Moneda" onerror="this.src='https://via.placeholder.com/150/ffffff/555555?text=2+EURO'">
+      </div>
+      <div class="detail-title" id="d_titulo">TITULO DE LA MONEDA</div>
+
+      <table class="detail-table">
+        <tr>
+          <td class="lbl">Signatura:</td>
+          <td class="val" id="d_signatura">-</td>
+        </tr>
+        <tr>
+          <td class="lbl">País / Año:</td>
+          <td class="val"><img id="d_flag" class="flag-svg" src="" alt=""> <span id="d_pais_ano">-</span></td>
+        </tr>
+        <tr>
+          <td class="lbl">Conservación:</td>
+          <td class="val"><span class="status-badge" id="d_estado">-</span></td>
+        </tr>
+        <tr>
+          <td class="lbl">Categoría:</td>
+          <td class="val"><span class="status-badge" id="d_cat" style="background:#e0f2fe; color:#0369a1;">-</span></td>
+        </tr>
+        <tr>
+          <td class="lbl">F. Adquisición:</td>
+          <td class="val" id="d_fecha_adq">-</td>
+        </tr>
+        <tr>
+          <td class="lbl">Valor Real / Est.:</td>
+          <td class="val"><span id="d_vreal">2.00 €</span> / <span id="d_vest" style="color:var(--accent);">-</span></td>
+        </tr>
+        <tr>
+          <td class="lbl">Descripción:</td>
+          <td class="val" id="d_desc" style="font-weight:400; font-size:0.82rem;">-</td>
+        </tr>
+        <tr>
+          <td class="lbl">Observaciones:</td>
+          <td class="val" id="d_obs" style="font-weight:400; font-size:0.82rem;">-</td>
+        </tr>
+      </table>
+
+      <div class="detail-actions">
+        <button class="btn-edit-action" onclick="abrirEdicionDesdeDetalle()">✏️ Modificar</button>
+        <button class="btn-del-action" onclick="confirmarEliminarDesdeDetalle()">🗑️ Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Visor Zoom de Imagen Moneda (Móvil / Clic) -->
+  <div class="img-zoom-overlay" id="imgZoomModal" onclick="cerrarZoomImagen()">
+    <div class="img-zoom-container" onclick="event.stopPropagation()">
+      <img id="imgZoomPic" src="" alt="Moneda en detalle">
+    </div>
+  </div>
+
+  <!-- Popup Dial Selector -->
+  <div class="dial-picker-popup" id="dialPopup" onclick="cerrarDial(event)">
+    <div class="dial-wheel" id="dialWheel">
+      <h4 id="dialTitle">Seleccionar</h4>
+      <div id="dialGrid" class="dial-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwLsDn8UpvaforhivtBoSNXV7nC_knNVAeOjz_FkhM4ONDVCZkAnv4Y1HPhrIEqns1Z/exec";
+
+    let inventario = [];
+    let imagenBase64 = "";
+
+    // Actualiza el desplegable de categorías ordenadas alfabéticamente
+    function actualizarSelectCategorias(valorSeleccionado = "") {
+      const select = document.getElementById("f_cat_select");
+      if (!select) return;
+
+      const categorias = [...new Set(inventario.map(m => (m.categoria || "").trim()).filter(c => c !== ""))].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+
+      select.innerHTML = '<option value="">-- Sin categoría --</option>';
+      categorias.forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.innerText = cat;
+        select.appendChild(opt);
+      });
+      select.innerHTML += '<option value="__NUEVA__">➕ [Añadir nueva...]</option>';
+
+      if (valorSeleccionado) {
+        select.value = valorSeleccionado;
+      }
+    }
+
+    function gestionarSeleccionCategoria(sel) {
+      const inputNueva = document.getElementById("f_cat_nueva");
+      if (sel.value === "__NUEVA__") {
+        sel.style.display = "none";
+        inputNueva.style.display = "block";
+        inputNueva.focus();
+      }
+    }
+
+    function cerrarNuevaCategoria(input) {
+      const val = input.value.trim();
+      const sel = document.getElementById("f_cat_select");
+      input.style.display = "none";
+      sel.style.display = "block";
+
+      if (val) {
+        let opt = Array.from(sel.options).find(o => o.value.toLowerCase() === val.toLowerCase());
+        if (!opt) {
+          actualizarSelectCategorias(val);
+        } else {
+          sel.value = opt.value;
+        }
+      } else {
+        sel.value = "";
+      }
+    }
+
+    function getCategoriaFormulario() {
+      const inputNueva = document.getElementById("f_cat_nueva");
+      if (inputNueva.value.trim()) return inputNueva.value.trim();
+      const sel = document.getElementById("f_cat_select");
+      return (sel.value === "__NUEVA__") ? "" : sel.value;
+    }
+
+    // Formatea fecha a: "Sábado, 07-12-2026"
+    function formatearFechaConDia(fechaStr) {
+      if (!fechaStr) return "No registrada";
+      
+      const soloFecha = fechaStr.includes("T") ? fechaStr.split("T")[0] : fechaStr;
+      const partes = soloFecha.split("-");
+      if (partes.length !== 3) return fechaStr;
+
+      const ano = parseInt(partes[0], 10);
+      const mes = parseInt(partes[1], 10) - 1;
+      const dia = parseInt(partes[2], 10);
+
+      const d = new Date(ano, mes, dia);
+      if (isNaN(d.getTime())) return fechaStr;
+
+      const diasSemana = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+      const nombreDia = diasSemana[d.getDay()];
+      const dd = String(dia).padStart(2, '0');
+      const mm = String(mes + 1).padStart(2, '0');
+
+      return `${nombreDia}, ${dd}-${mm}-${ano}`;
+    }
+
+    const getFlagSvg = (code) => `https://flagcdn.com/${(code || 'eu').toLowerCase()}.svg`;
+
+    function normalizarUrlFoto(url) {
+      if (!url) return "https://via.placeholder.com/150/ffffff/555555?text=2+EURO";
+      if (url.includes("drive.google.com") && url.includes("/d/")) {
+        const idMatch = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (idMatch && idMatch[1]) {
+          return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w400`;
+        }
+      }
+      return url;
+    }
+
+    function normalizeText(str) {
+      return (str || "").toString()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    /* ==========================================================
+       GESTIÓN DE LA SIGNATURA Y POPUP DIAL
+    ========================================================== */
+    let tipoDialActivo = null;
+
+    function validarHoja(input) {
+      input.value = input.value.replace(/[^0-9]/g, '');
+      verificarSignaturaDuplicada();
+    }
+
+    function formatearHoja(input) {
+      if (input.value.length === 1) {
+        input.value = '0' + input.value;
+      }
+      verificarSignaturaDuplicada();
+    }
+
+    function abrirDial(tipo) {
+      tipoDialActivo = tipo;
+      const popup = document.getElementById("dialPopup");
+      const title = document.getElementById("dialTitle");
+      const grid = document.getElementById("dialGrid");
+      grid.innerHTML = "";
+
+      if (tipo === 'fila') {
+        title.innerText = "Selecciona Fila (A - E)";
+        grid.className = "dial-grid cols-5";
+        ['A', 'B', 'C', 'D', 'E'].forEach(letra => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dial-opt";
+          btn.innerText = letra;
+          btn.onclick = () => seleccionarValorDial(letra);
+          grid.appendChild(btn);
+        });
+      } else {
+        title.innerText = "Selecciona Columna (1 - 4)";
+        grid.className = "dial-grid cols-4";
+        ['1', '2', '3', '4'].forEach(num => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dial-opt";
+          btn.innerText = num;
+          btn.onclick = () => seleccionarValorDial(num);
+          grid.appendChild(btn);
+        });
+      }
+      popup.style.display = "flex";
+    }
+
+    function cerrarDial(e) {
+      if (e.target.id === "dialPopup") {
+        document.getElementById("dialPopup").style.display = "none";
+      }
+    }
+
+    function seleccionarValorDial(valor) {
+      if (tipoDialActivo === 'fila') {
+        document.getElementById("sig_fila").innerText = valor;
+      } else if (tipoDialActivo === 'col') {
+        document.getElementById("sig_col").innerText = valor;
+      }
+      document.getElementById("dialPopup").style.display = "none";
+      verificarSignaturaDuplicada();
+    }
+
+    function getSignaturaActual() {
+      let hoja = document.getElementById("sig_hoja").value.trim();
+      if (hoja.length === 1) hoja = '0' + hoja;
+      const fila = document.getElementById("sig_fila").innerText.trim();
+      const col = document.getElementById("sig_col").innerText.trim();
+      if (!hoja) return "";
+      return `${hoja}-${fila}/${col}`;
+    }
+
+    let monedaEnEdicionId = null;
+
+    function verificarSignaturaDuplicada() {
+      const actual = getSignaturaActual();
+      const container = document.getElementById("sigContainer");
+      const errorMsg = document.getElementById("sigErrorMsg");
+      const btnGuardar = document.getElementById("btnGuardar");
+
+      if (!actual || actual.length < 6) {
+        container.classList.remove("error-duplicado");
+        errorMsg.style.display = "none";
+        btnGuardar.disabled = false;
+        return false;
+      }
+
+      const existe = inventario.some(m => {
+        if (monedaEnEdicionId && (m.id === monedaEnEdicionId || m.signatura === monedaEnEdicionId)) {
+          return false; // Permite conservar la misma signatura si la estamos editando
+        }
+        return (m.signatura || "").toUpperCase() === actual.toUpperCase();
+      });
+
+      if (existe) {
+        container.classList.add("error-duplicado");
+        errorMsg.style.display = "block";
+        btnGuardar.disabled = true;
+        return true;
+      } else {
+        container.classList.remove("error-duplicado");
+        errorMsg.style.display = "none";
+        btnGuardar.disabled = false;
+        return false;
+      }
+    }
+
+    /* ==========================================================
+       CARGA Y SINCRONIZACIÓN DE DATOS
+    ========================================================== */
+    async function cargarDatos(silencioso = false) {
+      const loading = document.getElementById("loading");
+      if (!silencioso && loading) loading.style.display = "block";
+
+      try {
+        // Timestamp anti-caché para leer siempre la hoja actualizada al instante
+        const res = await fetch(`${SCRIPT_URL}?action=read&_t=${Date.now()}`);
+        const data = await res.json();
+        inventario = Array.isArray(data) ? data : [];
+        localStorage.setItem("numis_cache", JSON.stringify(inventario));
+      } catch (err) {
+        console.warn("Error de conexión al cargar datos:", err);
+        if (inventario.length === 0) {
+          const cache = localStorage.getItem("numis_cache");
+          if (cache) inventario = JSON.parse(cache);
+        }
+      } finally {
+        if (!silencioso && loading) loading.style.display = "none";
+        actualizarSelectCategorias();
+        renderizar(inventario);
+        verificarSignaturaDuplicada();
+      }
+    }
+
+    function renderizar(lista) {
+      const grid = document.getElementById("gridContainer");
+      grid.innerHTML = "";
+
+      if (lista.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:30px; color:#777;">No se encontraron monedas.</div>`;
+        return;
+      }
+
+      lista.forEach((m, idx) => {
+        const flag = getFlagSvg(m.pais);
+        const fotoSrc = normalizarUrlFoto(m.foto);
+
+        const card = document.createElement("div");
+        card.className = "coin-holder";
+        // Si hace clic en cualquier parte de la tarjeta (fuera del círculo), abre los detalles completos
+        card.onclick = (e) => {
+          verDetalleMoneda(m.id || m.signatura);
+        };
+
+        card.innerHTML = `
+          <!-- Vista Blíster Escritorio -->
+          <div class="holder-header">
+            <span><img src="${flag}" class="flag-svg" alt="${m.pais}"> ${m.signatura || ''}</span>
+            <span>${m.ano || ''}</span>
+          </div>
+
+          <div class="circle-window" onclick="abrirZoomImagen(event, '${fotoSrc}')">
+            <img src="${fotoSrc}" alt="${m.titulo}" loading="lazy" onerror="this.src='https://via.placeholder.com/150/ffffff/555555?text=2+EURO'">
+          </div>
+
+          <!-- Valores bajo la moneda: Estimado (azul, izq.) y Real (verde, dcha.) -->
+          <div class="holder-prices">
+            <span class="price-estimado" title="Valor Estimado">Est: ${parseFloat(m.valorEstimado || 2).toFixed(2)} €</span>
+            <span class="price-real" title="Valor Real">Real: ${parseFloat(m.valorReal || 2).toFixed(2)} €</span>
+          </div>
+
+          <div class="holder-footer">
+            ${m.titulo || 'SIN TÍTULO'}
+          </div>
+
+          <!-- Vista Lista Móvil -->
+          <div class="mobile-details">
+            <div class="mobile-title">${m.titulo}</div>
+            <div class="mobile-meta">
+              <img src="${flag}" class="flag-svg" alt="${m.pais}">
+              <span>${m.ano}</span> • 
+              <span>${m.signatura}</span> • 
+              <span class="status-badge">${m.estado || 'SC'}</span>
+            </div>
+            <div style="display:flex; gap:12px; font-size:0.85rem; font-weight:700; margin-top:2px;">
+              <span class="price-estimado">Est: ${parseFloat(m.valorEstimado || 2).toFixed(2)} €</span>
+              <span class="price-real">Real: ${parseFloat(m.valorReal || 2).toFixed(2)} €</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filtrarMonedas() {
+      const q = normalizeText(document.getElementById("searchInput").value);
+      document.getElementById("clearBtn").style.display = q ? "block" : "none";
+
+      const filtrados = inventario.filter(m => 
+        normalizeText(m.titulo).includes(q) ||
+        normalizeText(m.pais).includes(q) ||
+        normalizeText(m.signatura).includes(q) ||
+        normalizeText(m.ano).includes(q) ||
+        normalizeText(m.descripcion).includes(q)
+      );
+      renderizar(filtrados);
+    }
+
+    function limpiarBuscador() {
+      document.getElementById("searchInput").value = "";
+      filtrarMonedas();
+    }
+
+    let monedaSeleccionada = null;
+
+    function verDetalleMoneda(idOsignatura) {
+      monedaSeleccionada = inventario.find(m => (m.id === idOsignatura || m.signatura === idOsignatura));
+      if (!monedaSeleccionada) return;
+
+      document.getElementById("d_foto").src = normalizarUrlFoto(monedaSeleccionada.foto);
+      document.getElementById("d_titulo").innerText = monedaSeleccionada.titulo || "SIN TÍTULO";
+      document.getElementById("d_signatura").innerText = monedaSeleccionada.signatura || "-";
+      document.getElementById("d_flag").src = getFlagSvg(monedaSeleccionada.pais);
+      document.getElementById("d_pais_ano").innerText = `${(monedaSeleccionada.pais || '').toUpperCase()} • ${monedaSeleccionada.ano || ''}`;
+      document.getElementById("d_estado").innerText = monedaSeleccionada.estado || 'SC';
+      document.getElementById("d_cat").innerText = monedaSeleccionada.categoria || 'Sin categoría';
+      document.getElementById("d_fecha_adq").innerText = formatearFechaConDia(monedaSeleccionada.fechaAdquisicion);
+      document.getElementById("d_vreal").innerText = `${parseFloat(monedaSeleccionada.valorReal || 2).toFixed(2)} €`;
+      document.getElementById("d_vest").innerText = `${parseFloat(monedaSeleccionada.valorEstimado || 2).toFixed(2)} €`;
+      document.getElementById("d_desc").innerText = monedaSeleccionada.descripcion || "Sin descripción";
+      document.getElementById("d_obs").innerText = monedaSeleccionada.observaciones || "Sin observaciones";
+
+      document.getElementById("modalDetalle").style.display = "flex";
+    }
+
+    function cerrarModalDetalleDirecto() {
+      document.getElementById("modalDetalle").style.display = "none";
+    }
+
+    function cerrarModalDetalle(e) {
+      if (e.target.id === "modalDetalle") {
+        cerrarModalDetalleDirecto();
+      }
+    }
+
+    function abrirEdicionDesdeDetalle() {
+      if (!monedaSeleccionada) return;
+      cerrarModalDetalleDirecto();
+
+      monedaEnEdicionId = monedaSeleccionada.id || monedaSeleccionada.signatura;
+
+      // Cargar datos en el formulario
+      const sigParts = (monedaSeleccionada.signatura || "01-A/1").split(/[-/]/);
+      document.getElementById("sig_hoja").value = sigParts[0] || "01";
+      document.getElementById("sig_fila").innerText = sigParts[1] || "A";
+      document.getElementById("sig_col").innerText = sigParts[2] || "1";
+
+      document.getElementById("f_titulo").value = monedaSeleccionada.titulo || "";
+      document.getElementById("f_ano").value = monedaSeleccionada.ano || 2024;
+      document.getElementById("f_pais").value = (monedaSeleccionada.pais || "es").toLowerCase();
+      document.getElementById("f_url").value = (monedaSeleccionada.foto && !monedaSeleccionada.foto.startsWith("data:")) ? monedaSeleccionada.foto : "";
+      document.getElementById("f_vreal").value = monedaSeleccionada.valorReal || 2;
+      document.getElementById("f_vest").value = monedaSeleccionada.valorEstimado || 2;
+      document.getElementById("f_estado").value = monedaSeleccionada.estado || "SC";
+      actualizarSelectCategorias(monedaSeleccionada.categoria || "");
+      document.getElementById("f_cat_nueva").value = "";
+      document.getElementById("f_fecha_adq").value = monedaSeleccionada.fechaAdquisicion || "";
+      document.getElementById("f_desc").value = monedaSeleccionada.descripcion || "";
+      document.getElementById("f_obs").value = monedaSeleccionada.observaciones || "";
+
+      document.querySelector("#modalMoneda h3").innerText = "Modificar Moneda";
+      document.getElementById("btnGuardar").innerText = "Actualizar";
+      document.getElementById("modalMoneda").style.display = "flex";
+
+      verificarSignaturaDuplicada();
+    }
+
+    async function confirmarEliminarDesdeDetalle() {
+      if (!monedaSeleccionada) return;
+      const conf = confirm(`¿Estás seguro de eliminar la moneda con signatura ${monedaSeleccionada.signatura}?\n\n"${monedaSeleccionada.titulo}"`);
+      if (!conf) return;
+
+      const idEliminar = monedaSeleccionada.id || monedaSeleccionada.signatura;
+      cerrarModalDetalleDirecto();
+
+      // Eliminación optimista local
+      inventario = inventario.filter(m => (m.id !== idEliminar && m.signatura !== idEliminar));
+      localStorage.setItem("numis_cache", JSON.stringify(inventario));
+      renderizar(inventario);
+
+      // Sincronizar acción de borrado en Apps Script
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "delete", id: idEliminar, signatura: monedaSeleccionada.signatura })
+        });
+      } catch (err) {
+        console.error("Error al eliminar en el backend:", err);
+      }
+    }
+
+    // Calcula automáticamente la siguiente signatura libre (Hoja - Fila / Col)
+    function calcularSiguienteSignatura() {
+      if (!inventario || inventario.length === 0) {
+        return { hoja: "01", fila: "A", col: "1" };
+      }
+
+      const filasOrden = ['A', 'B', 'C', 'D', 'E'];
+      let maxTotal = -1;
+      let ultimaSignaturaValida = null;
+
+      // Evalúa todas las monedas existentes para tomar la posición más alta
+      inventario.forEach(m => {
+        const sig = (m.signatura || "").trim();
+        const match = sig.match(/^(\d{1,2})-([A-E])\/([1-4])$/i);
+        if (match) {
+          const h = parseInt(match[1], 10);
+          const fIdx = filasOrden.indexOf(match[2].toUpperCase());
+          const c = parseInt(match[3], 10);
+          // 20 posiciones por hoja (5 filas x 4 columnas)
+          const totalScore = (h * 100) + (fIdx * 10) + c;
+          if (totalScore > maxTotal) {
+            maxTotal = totalScore;
+            ultimaSignaturaValida = { hoja: h, filaIdx: fIdx, col: c };
+          }
+        }
+      });
+
+      if (!ultimaSignaturaValida) {
+        return { hoja: "01", fila: "A", col: "1" };
+      }
+
+      let { hoja, filaIdx, col } = ultimaSignaturaValida;
+      col++;
+      if (col > 4) {
+        col = 1;
+        filaIdx++;
+        if (filaIdx > 4) {
+          filaIdx = 0;
+          hoja++;
+        }
+      }
+
+      return {
+        hoja: String(hoja).padStart(2, '0'),
+        fila: filasOrden[filaIdx],
+        col: String(col)
+      };
+    }
+
+    // Funciones del Visor Zoom de Imagen
+    function abrirZoomImagen(e, src) {
+      e.stopPropagation(); // Evita que se abra la ventana de detalles completa
+      const modal = document.getElementById("imgZoomModal");
+      const img = document.getElementById("imgZoomPic");
+      img.src = src;
+      modal.style.display = "flex";
+    }
+
+    function cerrarZoomImagen() {
+      document.getElementById("imgZoomModal").style.display = "none";
+    }
+
+    function abrirModal() {
+      monedaEnEdicionId = null;
+      document.querySelector("#modalMoneda h3").innerText = "Añadir Moneda al Blíster";
+      document.getElementById("btnGuardar").innerText = "Guardar";
+      actualizarSelectCategorias();
+      document.getElementById("f_cat_nueva").value = "";
+      
+      const hoy = new Date();
+      document.getElementById("f_ano").value = hoy.getFullYear();
+      document.getElementById("f_fecha_adq").value = hoy.toISOString().split('T')[0];
+
+      // Asignar siguiente signatura correlativa automáticamente
+      const sigAuto = calcularSiguienteSignatura();
+      document.getElementById("sig_hoja").value = sigAuto.hoja;
+      document.getElementById("sig_fila").innerText = sigAuto.fila;
+      document.getElementById("sig_col").innerText = sigAuto.col;
+
+      document.getElementById("modalMoneda").style.display = "flex";
+      verificarSignaturaDuplicada();
+    }
+
+    function cerrarModal() { 
+      monedaEnEdicionId = null;
+      document.getElementById("modalMoneda").style.display = "none";
+      document.getElementById("coinForm").reset();
+      document.getElementById("f_fecha_adq").value = "";
+      imagenBase64 = "";
+      verificarSignaturaDuplicada();
+    }
+
+    function procesarArchivo(event) {
+      const file = event.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (e) => { imagenBase64 = e.target.result; };
+        reader.readAsDataURL(file);
+      }
+    }
+
+    async function guardarMoneda(e) {
+      e.preventDefault();
+
+      if (verificarSignaturaDuplicada()) {
+        alert("No se puede guardar: la signatura indicada ya existe en el catálogo.");
+        return;
+      }
+
+      const btn = document.getElementById("btnGuardar");
+      btn.innerText = "Guardando...";
+      btn.disabled = true;
+
+      const signaturaFinal = getSignaturaActual();
+
+      const nuevaMoneda = {
+        signatura: signaturaFinal,
+        titulo: document.getElementById("f_titulo").value.trim().toUpperCase(),
+        ano: document.getElementById("f_ano").value,
+        pais: document.getElementById("f_pais").value,
+        descripcion: document.getElementById("f_desc").value.trim(),
+        observaciones: document.getElementById("f_obs").value.trim(),
+        foto: imagenBase64 || document.getElementById("f_url").value.trim(),
+        valorReal: document.getElementById("f_vreal").value,
+        valorEstimado: document.getElementById("f_vest").value || document.getElementById("f_vreal").value,
+        estado: document.getElementById("f_estado").value,
+        categoria: getCategoriaFormulario(),
+        fechaAdquisicion: document.getElementById("f_fecha_adq").value
+      };
+
+      if (monedaEnEdicionId) {
+        nuevaMoneda.id = monedaEnEdicionId;
+        nuevaMoneda.action = "update";
+        const idx = inventario.findIndex(m => (m.id === monedaEnEdicionId || m.signatura === monedaEnEdicionId));
+        if (idx !== -1) {
+          if (!nuevaMoneda.foto && inventario[idx].foto) nuevaMoneda.foto = inventario[idx].foto;
+          inventario[idx] = { ...inventario[idx], ...nuevaMoneda };
+        }
+      } else {
+        nuevaMoneda.id = "NUM-" + Date.now();
+        nuevaMoneda.action = "create";
+        inventario.unshift(nuevaMoneda);
+      }
+
+      localStorage.setItem("numis_cache", JSON.stringify(inventario));
+      renderizar(inventario);
+      cerrarModal();
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(nuevaMoneda)
+        });
+        cargarDatos();
+      } catch (err) {
+        console.error("Error al sincronizar con Apps Script:", err);
+      } finally {
+        btn.innerText = "Guardar";
+        btn.disabled = false;
+      }
+    }
+
+    window.onload = () => {
+      cargarDatos();
+      // Auto-actualiza el catálogo en segundo plano cada 20 segundos
+      setInterval(() => {
+        cargarDatos(true);
+      }, 20000);
+    };
+  </script>
+</body>
+</html>
