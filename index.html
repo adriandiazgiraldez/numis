@@ -1970,7 +1970,9 @@
       monedaSeleccionada = inventario.find(m => (m.id === idOsignatura || m.signatura === idOsignatura));
       if (!monedaSeleccionada) return;
 
-      document.getElementById("d_foto").src = normalizarUrlFoto(monedaSeleccionada.foto);
+      const dFoto = document.getElementById("d_foto");
+      delete dFoto.dataset.ajustada;
+      dFoto.src = normalizarUrlFoto(monedaSeleccionada.foto);
       document.getElementById("d_titulo").innerText = monedaSeleccionada.titulo || "SIN TÍTULO";
       document.getElementById("d_signatura").innerText = monedaSeleccionada.signatura || "-";
       document.getElementById("d_flag").src = getFlagSvg(monedaSeleccionada.pais);
