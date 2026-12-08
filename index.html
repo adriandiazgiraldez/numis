@@ -980,7 +980,7 @@
   </div>
 
   <footer style="text-align: center; padding: 18px 12px 24px 12px; font-size: 0.78rem; color: #64748b; font-weight: 500;">
-    Numis: App de numismática para gestionar el catálogo personal. Realizado por: Adrián Dïaz Giráldez | Diciembre de 2026
+    Numis: App de numismática para gestionar el catálogo personal. Realizado por: Adrián Díaz Giráldez | Diciembre de 2026
   </footer>
 
   <!-- Formulario Modal para Añadir Moneda -->
@@ -1129,7 +1129,7 @@
     <div class="detail-card">
       <button class="detail-close-btn" onclick="cerrarModalDetalleDirecto()">✕</button>
       <div class="detail-img-box">
-        <img id="d_foto" src="" alt="Moneda" onerror="this.src='https://via.placeholder.com/150/ffffff/555555?text=2+EURO'">
+        <img id="d_foto" src="" alt="Moneda" onload="autoAjustarMonedaImg(this)" onerror="this.src='https://via.placeholder.com/150/ffffff/555555?text=2+EURO'">
       </div>
       <div class="detail-title" id="d_titulo">TITULO DE LA MONEDA</div>
 
@@ -1164,11 +1164,11 @@
         </tr>
         <tr>
           <td class="lbl">Descripción:</td>
-          <td class="val" id="d_desc" style="font-weight:400; font-size:0.82rem;">-</td>
+          <td class="val" id="d_desc" style="font-weight:400; font-size:1rem; line-height:1.45;">-</td>
         </tr>
         <tr>
           <td class="lbl">Observaciones:</td>
-          <td class="val" id="d_obs" style="font-weight:400; font-size:0.82rem;">-</td>
+          <td class="val" id="d_obs" style="font-weight:400; font-size:1rem; line-height:1.45;">-</td>
         </tr>
       </table>
 
@@ -1758,7 +1758,7 @@
           </div>
 
           <div class="circle-window" onclick="abrirZoomImagen(event, '${fotoSrc}')">
-            <img src="${fotoSrc}" alt="${m.titulo}" loading="lazy" onerror="this.src='https://via.placeholder.com/150/ffffff/555555?text=2+EURO'">
+            <img src="${fotoSrc}" alt="${m.titulo}" loading="lazy" onload="autoAjustarMonedaImg(this)" onerror="this.src='https://via.placeholder.com/150/ffffff/555555?text=2+EURO'">
           </div>
 
           <!-- Valores bajo la moneda -->
@@ -2051,7 +2051,10 @@
       e.stopPropagation(); // Evita que se abra la ventana de detalles completa
       const modal = document.getElementById("imgZoomModal");
       const img = document.getElementById("imgZoomPic");
-      img.src = src;
+      const imgTarjeta = e.currentTarget ? e.currentTarget.querySelector("img") : null;
+      delete img.dataset.ajustada;
+      img.onload = () => autoAjustarMonedaImg(img);
+      img.src = (imgTarjeta && imgTarjeta.src) ? imgTarjeta.src : src;
       modal.style.display = "flex";
     }
 
@@ -2090,11 +2093,147 @@
       verificarSignaturaDuplicada();
     }
 
+    function detectarYRecortarMonedaCanvas(imgEl, tamSalida = 400) {
+      const w = imgEl.naturalWidth || imgEl.width;
+      const h = imgEl.naturalHeight || imgEl.height;
+      if (!w || !h) return null;
+
+      const c = document.createElement("canvas");
+      const maxDim = 250;
+      const ratio = Math.min(maxDim / w, maxDim / h, 1);
+      const sw = Math.max(1, Math.round(w * ratio));
+      const sh = Math.max(1, Math.round(h * ratio));
+      c.width = sw;
+      c.height = sh;
+
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(imgEl, 0, 0, sw, sh);
+      const data = ctx.getImageData(0, 0, sw, sh).data;
+
+      const esFondo = (r, g, b, a) => a < 25 || (r > 235 && g > 235 && b > 235);
+
+      // Proyección por filas y columnas para aislar el objeto principal (la moneda) e ignorar banderas laterales
+      const colCounts = new Int32Array(sw);
+      const rowCounts = new Int32Array(sh);
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          const i = (y * sw + x) * 4;
+          if (!esFondo(data[i], data[i+1], data[i+2], data[i+3])) {
+            colCounts[x]++;
+            rowCounts[y]++;
+          }
+        }
+      }
+
+      // Encontrar el bloque continuo más ancho en columnas (la moneda es más grande que una bandera lateral)
+      let mejorInicioX = 0, mejorFinX = sw - 1, maxAnchoX = 0;
+      let inicioX = -1;
+      for (let x = 0; x < sw; x++) {
+        if (colCounts[x] > sh * 0.04) {
+          if (inicioX === -1) inicioX = x;
+        } else if (inicioX !== -1) {
+          if (x - 1 - inicioX > maxAnchoX) {
+            maxAnchoX = x - 1 - inicioX;
+            mejorInicioX = inicioX;
+            mejorFinX = x - 1;
+          }
+          inicioX = -1;
+        }
+      }
+      if (inicioX !== -1 && (sw - 1 - inicioX > maxAnchoX)) {
+        mejorInicioX = inicioX;
+        mejorFinX = sw - 1;
+      }
+
+      // Encontrar límites verticales ignorando la bandera si está en una esquina
+      let minY = sh, maxY = 0;
+      for (let y = 0; y < sh; y++) {
+        let countEnFila = 0;
+        for (let x = mejorInicioX; x <= mejorFinX; x++) {
+          const i = (y * sw + x) * 4;
+          if (!esFondo(data[i], data[i+1], data[i+2], data[i+3])) countEnFila++;
+        }
+        if (countEnFila > (mejorFinX - mejorInicioX) * 0.08) {
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
+      }
+
+      if (mejorFinX <= mejorInicioX || maxY <= minY) return null;
+
+      // Ajustar al círculo de la moneda (el diámetro es el menor entre ancho y alto si había bandera al lado)
+      const rx1 = mejorInicioX / ratio;
+      const ry1 = minY / ratio;
+      const rw = (mejorFinX - mejorInicioX) / ratio;
+      const rh = (maxY - minY) / ratio;
+      const lado = Math.min(rw, rh);
+      // Si es más ancha que alta (bandera a la izquierda), centrar hacia la derecha; si no, centrar normal
+      const cx = (rw > rh * 1.08) ? (rx1 + rw - lado / 2) : (rx1 + rw / 2);
+      const cy = (rh > rw * 1.08) ? (ry1 + rh - lado / 2) : (ry1 + rh / 2);
+
+      const out = document.createElement("canvas");
+      out.width = tamSalida;
+      out.height = tamSalida;
+      const outCtx = out.getContext("2d");
+      outCtx.fillStyle = "#ffffff";
+      outCtx.fillRect(0, 0, tamSalida, tamSalida);
+      outCtx.drawImage(imgEl, cx - lado / 2, cy - lado / 2, lado, lado, 0, 0, tamSalida, tamSalida);
+
+      return out.toDataURL("image/jpeg", 0.9);
+    }
+
+    function autoAjustarMonedaImg(imgEl) {
+      if (!imgEl || imgEl.dataset.ajustada || (imgEl.src || "").includes("placeholder.com")) return;
+      imgEl.dataset.ajustada = "1";
+      const srcOriginal = imgEl.src;
+
+      if (srcOriginal.startsWith("data:")) {
+        try {
+          const recortada = detectarYRecortarMonedaCanvas(imgEl, 360);
+          if (recortada) imgEl.src = recortada;
+        } catch (e) {}
+        return;
+      }
+
+      // Para URLs externas, intentamos recortar en segundo plano sin ocultar la imagen visible
+      const imgCors = new Image();
+      imgCors.crossOrigin = "anonymous";
+      imgCors.onload = () => {
+        try {
+          const recortada = detectarYRecortarMonedaCanvas(imgCors, 360);
+          if (recortada) imgEl.src = recortada;
+        } catch (e) {}
+      };
+      imgCors.onerror = () => {
+        const imgProxy = new Image();
+        imgProxy.crossOrigin = "anonymous";
+        imgProxy.onload = () => {
+          try {
+            const recortada = detectarYRecortarMonedaCanvas(imgProxy, 360);
+            if (recortada) imgEl.src = recortada;
+          } catch (e) {}
+        };
+        imgProxy.src = "https://corsproxy.io/?" + encodeURIComponent(srcOriginal);
+      };
+      imgCors.src = srcOriginal;
+    }
+
     function procesarArchivo(event) {
       const file = event.target.files[0];
       if (file) {
         const reader = new FileReader();
-        reader.onload = (e) => { imagenBase64 = e.target.result; };
+        reader.onload = (e) => {
+          const tempImg = new Image();
+          tempImg.onload = () => {
+            try {
+              const recortada = detectarYRecortarMonedaCanvas(tempImg, 400);
+              imagenBase64 = recortada || e.target.result;
+            } catch (err) {
+              imagenBase64 = e.target.result;
+            }
+          };
+          tempImg.src = e.target.result;
+        };
         reader.readAsDataURL(file);
       }
     }
