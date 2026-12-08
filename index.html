@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="512x512" href="img/favicon-512x512.png">
   <link rel="apple-touch-icon" href="img/favicon-512x512.png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     :root {
       --bg: #f4f6f9;
@@ -788,6 +789,131 @@
       justify-content: center;
       gap: 6px;
     }
+
+    /* Buscador + Botón Filtros */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+    .btn-filter-icon {
+      background: #0f172a;
+      color: #ffffff;
+      border: none;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      transition: background 0.15s;
+    }
+    .btn-filter-icon.active-filter {
+      background: var(--accent);
+    }
+    .btn-clear-filters-icon {
+      background: #fef2f2;
+      color: #dc2626;
+      border: 1px solid #fecaca;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+    .btn-calc-icon {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      height: 40px;
+      width: 40px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+    /* Estilos encapsulados para la Calculadora iOS */
+    #modal-calculadora { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 90; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    #modal-calculadora.hidden { display: none !important; }
+    #modal-calculadora > div { width: 100%; max-width: 340px; background: #000; color: #fff; border-radius: 42px; border: 1px solid #262626; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5); display: flex; flex-direction: column; justify-content: flex-end; padding: 24px; user-select: none; position: relative; overflow: hidden; }
+    #modal-calculadora .hidden { display: none !important; }
+    #modal-calculadora .grid-cols-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-top: 12px; }
+    #modal-calculadora .aspect-square { aspect-ratio: 1 / 1; width: 100%; border-radius: 9999px; border: none; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1.875rem; }
+    #modal-calculadora .bg-neutral-600 { background-color: #525252; font-size: 1.5rem; }
+    #modal-calculadora .bg-neutral-800 { background-color: #262626; }
+    #modal-calculadora .bg-amber-500 { background-color: #f59e0b; font-weight: 600; font-size: 2rem; }
+    #modal-calculadora .bg-white { background-color: #ffffff; }
+    #modal-calculadora .text-amber-500 { color: #f59e0b; }
+    #modal-calculadora .text-white { color: #ffffff; }
+    #modal-calculadora .text-neutral-400 { color: #a3a3a3; }
+    #modal-calculadora .text-neutral-200 { color: #e5e5e5; }
+    #modal-calculadora .flex { display: flex; }
+    #modal-calculadora .items-center { align-items: center; }
+    #modal-calculadora .justify-between { justify-content: space-between; }
+    #modal-calculadora .justify-end { justify-content: flex-end; }
+    #modal-calculadora .flex-col { flex-direction: column; }
+    #modal-calculadora .flex-1 { flex: 1 1 0%; }
+    #modal-calculadora .w-11 { width: 44px; height: 44px; border-radius: 9999px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; background-color: #262626; }
+    #modal-calculadora #calc-display { font-size: 3.5rem; font-weight: 300; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #modal-calculadora #calc-exp { color: #a3a3a3; font-size: 1.1rem; height: 24px; text-align: right; width: 100%; overflow: hidden; }
+    #modal-calculadora #calc-panel-historial { position: absolute; inset: 64px 0 0 0; background: rgba(10,10,10,0.96); z-index: 30; padding: 20px; display: flex; flex-direction: column; }
+
+    /* Tarjetas de Resumen (Estilo Mis Gastos) */
+    .summary-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .summary-card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .summary-card-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #64748b;
+    }
+    .summary-card-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .summary-card-value.val-real { color: #15803d; }
+    .summary-card-value.val-est { color: #2563eb; }
+
+    @media (max-width: 768px) {
+      .summary-cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .summary-card { padding: 10px 12px; }
+      .summary-card-value { font-size: 1.15rem; }
+    }
   </style>
 </head>
 <body>
@@ -797,14 +923,45 @@
       <h1><img src="img/favicon-512x512.png" alt="Logo" style="width:28px; height:28px; border-radius:6px; object-fit:cover; vertical-align:middle;"> Numis</h1>
       <button class="btn-add" onclick="abrirModal()">+ Moneda</button>
     </div>
-    <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Buscar..." oninput="filtrarMonedas()">
-      <button id="clearBtn" class="clear-btn" onclick="limpiarBuscador()">✖</button>
+    <div class="search-row">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Buscar..." oninput="filtrarMonedas()">
+        <button id="clearBtn" class="clear-btn" onclick="limpiarBuscador()">✖</button>
+      </div>
+      <button type="button" class="btn-filter-icon" id="btnFilterIcon" onclick="abrirModalFiltros()" title="Filtrar monedas">
+        ⚙️ Filtrar
+      </button>
+      <button type="button" class="btn-clear-filters-icon" id="btnLimpiarTodo" onclick="limpiarTodoYRestaurar()" title="Limpiar filtros">
+        ↺ Limpiar
+      </button>
+      <button type="button" class="btn-calc-icon" onclick="abrirCalculadora()" title="Calculadora">
+        <i class="fa-solid fa-calculator"></i>
+      </button>
     </div>
   </header>
 
   <div class="container">
     <div id="loading">Sincronizando con Google Sheets...</div>
+
+    <!-- Tarjetas de Resumen de Valores -->
+    <div class="summary-cards-grid">
+      <div class="summary-card">
+        <span class="summary-card-title">Valor Real (Página)</span>
+        <span class="summary-card-value val-real" id="cardRealPag">0.00 €</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-card-title">Valor Est. (Página)</span>
+        <span class="summary-card-value val-est" id="cardEstPag">0.00 €</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-card-title">Valor Real (Total)</span>
+        <span class="summary-card-value val-real" id="cardRealTotal">0.00 €</span>
+      </div>
+      <div class="summary-card">
+        <span class="summary-card-title">Valor Est. (Total)</span>
+        <span class="summary-card-value val-est" id="cardEstTotal">0.00 €</span>
+      </div>
+    </div>
 
     <!-- Barra Superior: Navegación y Contador X/Total Monedas -->
     <div class="paginacion-top-bar" id="paginacionTopBar">
@@ -821,6 +978,10 @@
     <!-- Barra Inferior: Selector Numérico < 1, 2, 3... > -->
     <div class="paginacion-bottom-bar" id="paginacionBottomBar"></div>
   </div>
+
+  <footer style="text-align: center; padding: 18px 12px 24px 12px; font-size: 0.78rem; color: #64748b; font-weight: 500;">
+    Numis: App de numismática para gestionar el catálogo personal. Realizado por: Adrián Dïaz Giráldez | Diciembre de 2026
+  </footer>
 
   <!-- Formulario Modal para Añadir Moneda -->
   <div class="modal" id="modalMoneda">
@@ -1022,6 +1183,162 @@
   <div class="img-zoom-overlay" id="imgZoomModal" onclick="cerrarZoomImagen()">
     <div class="img-zoom-container" onclick="event.stopPropagation()">
       <img id="imgZoomPic" src="" alt="Moneda en detalle">
+    </div>
+  </div>
+
+  <!-- Modal de Filtros Avanzados -->
+  <div class="detail-overlay" id="modalFiltros" onclick="cerrarModalFiltros(event)">
+    <div class="detail-card" style="max-width: 440px; display: block;">
+      <button class="detail-close-btn" onclick="cerrarModalFiltrosDirecto()">✕</button>
+      <h3 style="margin-bottom: 14px; font-size: 1.1rem; color: #1e3a8a;">Filtrar Monedas</h3>
+
+      <div class="form-group">
+        <label>Por Año:</label>
+        <select id="flt_ano">
+          <option value="">-- Todos los años --</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Por País:</label>
+        <select id="flt_pais">
+          <option value="">-- Todos los países --</option>
+          <option value="es">España (ES)</option>
+          <option value="de">Alemania (DE)</option>
+          <option value="fr">Francia (FR)</option>
+          <option value="it">Italia (IT)</option>
+          <option value="pt">Portugal (PT)</option>
+          <option value="at">Austria (AT)</option>
+          <option value="be">Bélgica (BE)</option>
+          <option value="nl">Países Bajos (NL)</option>
+          <option value="gr">Grecia (GR)</option>
+          <option value="fi">Finlandia (FI)</option>
+          <option value="ie">Irlanda (IE)</option>
+          <option value="sk">Eslovaquia (SK)</option>
+          <option value="si">Eslovenia (SI)</option>
+          <option value="ee">Estonia (EE)</option>
+          <option value="lv">Letonia (LV)</option>
+          <option value="lt">Lituania (LT)</option>
+          <option value="cy">Chipre (CY)</option>
+          <option value="mt">Malta (MT)</option>
+          <option value="lu">Luxemburgo (LU)</option>
+          <option value="hr">Croacia (HR)</option>
+          <option value="ad">Andorra (AD)</option>
+          <option value="mc">Mónaco (MC)</option>
+          <option value="sm">San Marino (SM)</option>
+          <option value="va">Vaticano (VA)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Por Estado de Conservación:</label>
+        <select id="flt_estado">
+          <option value="">-- Todos los estados --</option>
+          <option value="SC">SC (Sin Circular / UNC)</option>
+          <option value="S/C">S/C (Casi Sin Circular)</option>
+          <option value="EBC">EBC (Excelente Buena Conservación)</option>
+          <option value="BC">BC (Buena Conservación)</option>
+          <option value="MBC">MBC (Muy Buena Conservación)</option>
+          <option value="Proof">Proof (Fondo Espejo)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Por Categoría:</label>
+        <select id="flt_cat">
+          <option value="">-- Todas las categorías --</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Por Fecha de Adquisición:</label>
+        <input type="date" id="flt_fecha">
+      </div>
+
+      <div style="display:flex; gap:10px; margin-top:16px;">
+        <button type="button" onclick="limpiarFiltrosAvanzados()" style="flex:1; padding:10px; border:none; background:#fee2e2; color:#dc2626; font-weight:700; border-radius:8px; cursor:pointer;">Limpiar</button>
+        <button type="button" onclick="aplicarFiltros()" class="btn-add" style="flex:1; padding:10px; border-radius:8px;">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CALCULADORA ESTILO IOS ==================== -->
+  <div id="modal-calculadora" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[90] hidden flex items-center justify-center sm:p-4">
+    <div class="w-full h-full sm:h-auto sm:max-w-[340px] bg-black text-white sm:rounded-[42px] sm:border sm:border-neutral-800 shadow-2xl flex flex-col justify-end p-5 pb-8 sm:p-6 select-none relative overflow-hidden">
+      
+      <!-- Barra superior / Botón historial y cerrar -->
+      <div class="flex items-center justify-between pb-2 text-neutral-400 relative z-20">
+        <button type="button" onclick="toggleHistorialCalc()" class="w-11 h-11 rounded-full bg-neutral-800 hover:bg-neutral-700 text-neutral-200 flex items-center justify-center transition active:scale-90" title="Historial">
+          <i class="fa-solid fa-clock-rotate-left text-lg"></i>
+        </button>
+        <button type="button" onclick="cerrarCalculadora()" class="w-11 h-11 rounded-full bg-neutral-800 hover:bg-neutral-700 text-neutral-200 flex items-center justify-center transition active:scale-90" title="Cerrar">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Panel de Historial de la Calculadora -->
+      <div id="calc-panel-historial" class="hidden absolute inset-x-0 bottom-0 top-16 bg-neutral-950/95 backdrop-blur-md z-30 p-5 flex flex-col">
+        <div class="flex items-center justify-between pb-3 border-b border-neutral-800">
+          <span class="text-sm font-bold text-white">Historial</span>
+          <div class="flex items-center gap-3">
+            <button type="button" onclick="limpiarHistorialCalc()" class="text-xs font-semibold text-rose-400 hover:text-rose-300">Borrar</button>
+            <button type="button" onclick="toggleHistorialCalc()" class="text-xs font-semibold text-amber-400 hover:text-amber-300">Listo</button>
+          </div>
+        </div>
+        <div id="calc-lista-historial" class="flex-1 overflow-y-auto divide-y divide-neutral-800/80 py-2">
+          <p class="text-center text-neutral-500 text-xs py-8">Sin operaciones recientes</p>
+        </div>
+      </div>
+
+      <!-- Pantalla de visualización -->
+      <div class="flex-1 flex flex-col justify-end items-end px-2 py-3 min-h-[140px]">
+        <!-- Historial / Operación previa -->
+        <div id="calc-exp" class="text-neutral-400 text-base sm:text-lg font-normal tracking-wide h-6 overflow-hidden text-right w-full"></div>
+        
+        <!-- Resultado / Número actual con botón de copiar -->
+        <div class="w-full flex items-center justify-between gap-2 mt-1">
+          <button type="button" onclick="copiarResultadoCalc()" title="Copiar resultado" class="p-2 rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-800/80 transition active:scale-90 shrink-0" style="background:transparent; border:none; cursor:pointer;">
+            <i id="calc-icono-copiar" class="fa-regular fa-copy text-lg"></i>
+          </button>
+          <div id="calc-display" class="text-5xl sm:text-6xl font-light text-white tracking-tight truncate text-right flex-1">0</div>
+        </div>
+      </div>
+
+      <!-- Teclado iOS -->
+      <div class="grid grid-cols-4 gap-3 pt-3">
+        <!-- Fila 1 -->
+        <button type="button" onclick="calcBorrarAtras()" class="w-full aspect-square rounded-full bg-neutral-600 hover:bg-neutral-500 active:bg-neutral-400 text-white font-medium text-2xl flex items-center justify-center transition">
+          <i class="fa-solid fa-delete-left"></i>
+        </button>
+        <button type="button" id="btn-calc-ac" onclick="calcLimpiar()" class="w-full aspect-square rounded-full bg-neutral-600 hover:bg-neutral-500 active:bg-neutral-400 text-white font-medium text-2xl flex items-center justify-center transition">AC</button>
+        <button type="button" onclick="calcPorcentaje()" class="w-full aspect-square rounded-full bg-neutral-600 hover:bg-neutral-500 active:bg-neutral-400 text-white font-medium text-2xl flex items-center justify-center transition">%</button>
+        <button type="button" onclick="calcOperador('÷')" data-op="÷" class="calc-btn-op w-full aspect-square rounded-full bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-white font-semibold text-3xl sm:text-4xl flex items-center justify-center transition pb-1">÷</button>
+
+        <!-- Fila 2 -->
+        <button type="button" onclick="calcDigito('7')" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-3xl sm:text-4xl flex items-center justify-center transition">7</button>
+        <button type="button" onclick="calcDigito('8')" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-3xl sm:text-4xl flex items-center justify-center transition">8</button>
+        <button type="button" onclick="calcDigito('9')" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-3xl sm:text-4xl flex items-center justify-center transition">9</button>
+        <button type="button" onclick="calcOperador('×')" data-op="×" class="calc-btn-op w-full aspect-square rounded-full bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-white font-semibold text-3xl sm:text-4xl flex items-center justify-center transition">×</button>
+
+        <!-- Fila 3 -->
+        <button type="button" onclick="calcDigito('4')" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-3xl sm:text-4xl flex items-center justify-center transition">4</button>
+        <button type="button" onclick="calcDigito('5')" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-3xl sm:text-4xl flex items-center justify-center transition">5</button>
+        <button type="button" onclick="calcDigito('6')" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-3xl sm:text-4xl flex items-center justify-center transition">6</button>
+        <button type="button" onclick="calcOperador('-')" data-op="-" class="calc-btn-op w-full aspect-square rounded-full bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-white font-semibold text-3xl sm:text-4xl flex items-center justify-center transition pb-1">−</button>
+
+        <!-- Fila 4 -->
+        <button type="button" onclick="calcDigito('1')" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-3xl sm:text-4xl flex items-center justify-center transition">1</button>
+        <button type="button" onclick="calcDigito('2')" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-3xl sm:text-4xl flex items-center justify-center transition">2</button>
+        <button type="button" onclick="calcDigito('3')" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-3xl sm:text-4xl flex items-center justify-center transition">3</button>
+        <button type="button" onclick="calcOperador('+')" data-op="+" class="calc-btn-op w-full aspect-square rounded-full bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-white font-semibold text-3xl sm:text-4xl flex items-center justify-center transition">+</button>
+
+        <!-- Fila 5 -->
+        <button type="button" onclick="calcCambiarSigno()" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-2xl flex items-center justify-center transition">⁺⁄₋</button>
+        <button type="button" onclick="calcDigito('0')" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-normal text-3xl sm:text-4xl flex items-center justify-center transition">0</button>
+        <button type="button" onclick="calcPunto()" class="w-full aspect-square rounded-full bg-neutral-800 hover:bg-neutral-700 active:bg-neutral-600 text-white font-semibold text-3xl sm:text-4xl flex items-center justify-center transition pb-2">.</button>
+        <button type="button" onclick="calcIgual()" class="w-full aspect-square rounded-full bg-amber-500 hover:bg-amber-400 active:bg-amber-300 text-white font-semibold text-3xl sm:text-4xl flex items-center justify-center transition">=</button>
+      </div>
+
     </div>
   </div>
 
@@ -1371,6 +1688,22 @@
       if (btnNext) btnNext.disabled = (paginaActual >= totalPaginas);
       if (txtContador) txtContador.innerText = `${monedasPagina.length} / ${totalMonedas} MONEDAS`;
 
+      // Actualizar tarjetas de resumen (Página actual y Total global)
+      const realPag = monedasPagina.reduce((acc, m) => acc + parseFloat(m.valorReal || 2), 0);
+      const estPag = monedasPagina.reduce((acc, m) => acc + parseFloat(m.valorEstimado || 2), 0);
+      const realTotal = inventario.reduce((acc, m) => acc + parseFloat(m.valorReal || 2), 0);
+      const estTotal = inventario.reduce((acc, m) => acc + parseFloat(m.valorEstimado || 2), 0);
+
+      const elRealPag = document.getElementById("cardRealPag");
+      const elEstPag = document.getElementById("cardEstPag");
+      const elRealTotal = document.getElementById("cardRealTotal");
+      const elEstTotal = document.getElementById("cardEstTotal");
+
+      if (elRealPag) elRealPag.innerText = `${realPag.toFixed(2)} €`;
+      if (elEstPag) elEstPag.innerText = `${estPag.toFixed(2)} €`;
+      if (elRealTotal) elRealTotal.innerText = `${realTotal.toFixed(2)} €`;
+      if (elEstTotal) elEstTotal.innerText = `${estTotal.toFixed(2)} €`;
+
       // Renderizar números de página inferiores < 1, 2, 3... >
       const bottomBar = document.getElementById("paginacionBottomBar");
       if (bottomBar) {
@@ -1457,17 +1790,90 @@
       });
     }
 
+    let filtrosActivos = { ano: "", pais: "", estado: "", cat: "", fecha: "" };
+
+    function abrirModalFiltros() {
+      // Rellenar años dinámicamente
+      const selAno = document.getElementById("flt_ano");
+      const anos = [...new Set(inventario.map(m => String(m.ano || "").trim()).filter(a => a !== ""))].sort((a, b) => b - a);
+      selAno.innerHTML = '<option value="">-- Todos los años --</option>';
+      anos.forEach(a => {
+        selAno.innerHTML += `<option value="${a}">${a}</option>`;
+      });
+
+      // Rellenar categorías dinámicamente
+      const selCat = document.getElementById("flt_cat");
+      const cats = [...new Set(inventario.map(m => (m.categoria || "").trim()).filter(c => c !== ""))].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+      selCat.innerHTML = '<option value="">-- Todas las categorías --</option>';
+      cats.forEach(c => {
+        selCat.innerHTML += `<option value="${c}">${c}</option>`;
+      });
+
+      // Restaurar valores seleccionados
+      selAno.value = filtrosActivos.ano;
+      document.getElementById("flt_pais").value = filtrosActivos.pais;
+      document.getElementById("flt_estado").value = filtrosActivos.estado;
+      selCat.value = filtrosActivos.cat;
+      document.getElementById("flt_fecha").value = filtrosActivos.fecha;
+
+      document.getElementById("modalFiltros").style.display = "flex";
+    }
+
+    function cerrarModalFiltrosDirecto() {
+      document.getElementById("modalFiltros").style.display = "none";
+    }
+
+    function cerrarModalFiltros(e) {
+      if (e.target.id === "modalFiltros") cerrarModalFiltrosDirecto();
+    }
+
+    function aplicarFiltros() {
+      filtrosActivos.ano = document.getElementById("flt_ano").value;
+      filtrosActivos.pais = document.getElementById("flt_pais").value;
+      filtrosActivos.estado = document.getElementById("flt_estado").value;
+      filtrosActivos.cat = document.getElementById("flt_cat").value;
+      filtrosActivos.fecha = document.getElementById("flt_fecha").value;
+
+      const hayFiltro = Object.values(filtrosActivos).some(v => v !== "");
+      document.getElementById("btnFilterIcon").classList.toggle("active-filter", hayFiltro);
+
+      cerrarModalFiltrosDirecto();
+      filtrarMonedas();
+    }
+
+    function limpiarFiltrosAvanzados() {
+      filtrosActivos = { ano: "", pais: "", estado: "", cat: "", fecha: "" };
+      document.getElementById("flt_ano").value = "";
+      document.getElementById("flt_pais").value = "";
+      document.getElementById("flt_estado").value = "";
+      document.getElementById("flt_cat").value = "";
+      document.getElementById("flt_fecha").value = "";
+      document.getElementById("btnFilterIcon").classList.remove("active-filter");
+      cerrarModalFiltrosDirecto();
+      filtrarMonedas();
+    }
+
     function filtrarMonedas() {
       const q = normalizeText(document.getElementById("searchInput").value);
       document.getElementById("clearBtn").style.display = q ? "block" : "none";
 
-      const filtrados = inventario.filter(m => 
-        normalizeText(m.titulo).includes(q) ||
-        normalizeText(m.pais).includes(q) ||
-        normalizeText(m.signatura).includes(q) ||
-        normalizeText(m.ano).includes(q) ||
-        normalizeText(m.descripcion).includes(q)
-      );
+      const filtrados = inventario.filter(m => {
+        const coincideTexto = !q || (
+          normalizeText(m.titulo).includes(q) ||
+          normalizeText(m.pais).includes(q) ||
+          normalizeText(m.signatura).includes(q) ||
+          normalizeText(m.ano).includes(q) ||
+          normalizeText(m.descripcion).includes(q)
+        );
+        const coincideAno = !filtrosActivos.ano || String(m.ano || "") === filtrosActivos.ano;
+        const coincidePais = !filtrosActivos.pais || (m.pais || "").toLowerCase() === filtrosActivos.pais;
+        const coincideEstado = !filtrosActivos.estado || (m.estado || "SC") === filtrosActivos.estado;
+        const coincideCat = !filtrosActivos.cat || (m.categoria || "").trim() === filtrosActivos.cat;
+        const fechaMoneda = (m.fechaAdquisicion || "").split("T")[0];
+        const coincideFecha = !filtrosActivos.fecha || fechaMoneda === filtrosActivos.fecha;
+
+        return coincideTexto && coincideAno && coincidePais && coincideEstado && coincideCat && coincideFecha;
+      });
       paginaActual = 1;
       renderizar(filtrados);
     }
@@ -1476,6 +1882,21 @@
       document.getElementById("searchInput").value = "";
       filtrarMonedas();
     }
+
+    function limpiarTodoYRestaurar() {
+      document.getElementById("searchInput").value = "";
+      limpiarFiltrosAvanzados();
+    }
+
+    // Mostrar/ocultar botón Limpiar automáticamente cuando haya texto o filtros activos
+    const _filtrarOriginal = filtrarMonedas;
+    filtrarMonedas = function() {
+      _filtrarOriginal();
+      const q = document.getElementById("searchInput").value.trim();
+      const hayFiltro = Object.values(filtrosActivos).some(v => v !== "");
+      const btnLimpiar = document.getElementById("btnLimpiarTodo");
+      if (btnLimpiar) btnLimpiar.style.display = (q || hayFiltro) ? "flex" : "none";
+    };
 
     let monedaSeleccionada = null;
 
@@ -1740,6 +2161,289 @@
         btn.disabled = false;
       }
     }
+
+    /* ==================== LÓGICA CALCULADORA IOS ==================== */
+    let calcValorActual = "0";
+    let calcOperandoPrevio = null;
+    let calcOperadorPendiente = null;
+    let calcEsperandoSegundo = false;
+
+    function abrirCalculadora() {
+      document.getElementById("modal-calculadora").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+      actualizarPantallaCalc();
+    }
+
+    function cerrarCalculadora() {
+      document.getElementById("modal-calculadora").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    function formatearNumeroCalc(numStr) {
+      if (numStr === "Error" || numStr === "Infinity" || numStr === "-Infinity") return "Error";
+      const partes = numStr.split(".");
+      let entero = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      return partes.length > 1 ? `${entero}.${partes[1]}` : entero;
+    }
+
+    function actualizarPantallaCalc() {
+      const display = document.getElementById("calc-display");
+      const exp = document.getElementById("calc-exp");
+      const btnAC = document.getElementById("btn-calc-ac");
+      if (!display) return;
+
+      display.textContent = formatearNumeroCalc(calcValorActual);
+
+      if (calcValorActual.length > 10) {
+        display.className = "text-3xl sm:text-4xl font-light text-white tracking-tight truncate text-right flex-1";
+      } else if (calcValorActual.length > 7) {
+        display.className = "text-4xl sm:text-5xl font-light text-white tracking-tight truncate text-right flex-1";
+      } else {
+        display.className = "text-5xl sm:text-6xl font-light text-white tracking-tight truncate text-right flex-1";
+      }
+
+      if (btnAC) {
+        btnAC.textContent = (calcValorActual !== "0" || calcOperandoPrevio !== null) ? "C" : "AC";
+      }
+
+      if (exp) {
+        if (calcOperandoPrevio !== null && calcOperadorPendiente) {
+          exp.textContent = `${formatearNumeroCalc(calcOperandoPrevio.toString())} ${calcOperadorPendiente}`;
+        } else {
+          exp.textContent = "";
+        }
+      }
+
+      document.querySelectorAll(".calc-btn-op").forEach(b => {
+        if (calcOperadorPendiente && b.getAttribute("data-op") === calcOperadorPendiente && calcEsperandoSegundo) {
+          b.classList.remove("bg-amber-500", "text-white");
+          b.classList.add("bg-white", "text-amber-500");
+        } else {
+          b.classList.add("bg-amber-500", "text-white");
+          b.classList.remove("bg-white", "text-amber-500");
+        }
+      });
+    }
+
+    function calcDigito(digito) {
+      if (calcEsperandoSegundo) {
+        calcValorActual = digito;
+        calcEsperandoSegundo = false;
+      } else {
+        calcValorActual = calcValorActual === "0" ? digito : calcValorActual + digito;
+      }
+      actualizarPantallaCalc();
+    }
+
+    function calcPunto() {
+      if (calcEsperandoSegundo) {
+        calcValorActual = "0.";
+        calcEsperandoSegundo = false;
+      } else if (!calcValorActual.includes(".")) {
+        calcValorActual += ".";
+      }
+      actualizarPantallaCalc();
+    }
+
+    function calcCambiarSigno() {
+      if (calcValorActual === "0") return;
+      calcValorActual = calcValorActual.startsWith("-") ? calcValorActual.slice(1) : "-" + calcValorActual;
+      actualizarPantallaCalc();
+    }
+
+    function calcPorcentaje() {
+      const num = parseFloat(calcValorActual);
+      if (isNaN(num)) return;
+      calcValorActual = (num / 100).toString();
+      actualizarPantallaCalc();
+    }
+
+    function calcBorrarAtras() {
+      if (calcEsperandoSegundo) return;
+      if (calcValorActual.length > 1) {
+        calcValorActual = calcValorActual.slice(0, -1);
+        if (calcValorActual === "-") calcValorActual = "0";
+      } else {
+        calcValorActual = "0";
+      }
+      actualizarPantallaCalc();
+    }
+
+    function calcLimpiar() {
+      calcValorActual = "0";
+      calcOperandoPrevio = null;
+      calcOperadorPendiente = null;
+      calcEsperandoSegundo = false;
+      actualizarPantallaCalc();
+    }
+
+    function calcCalcular(op1, op2, operador) {
+      const a = parseFloat(op1);
+      const b = parseFloat(op2);
+      if (isNaN(a) || isNaN(b)) return "0";
+      let res = 0;
+      switch (operador) {
+        case "+": res = a + b; break;
+        case "-": res = a - b; break;
+        case "×": res = a * b; break;
+        case "÷": res = b === 0 ? "Error" : a / b; break;
+        default: return op2.toString();
+      }
+      if (res === "Error") return res;
+      return (Math.round(res * 100000000) / 100000000).toString();
+    }
+
+    function calcOperador(siguienteOp) {
+      const valor = parseFloat(calcValorActual);
+
+      if (calcOperadorPendiente && calcEsperandoSegundo) {
+        calcOperadorPendiente = siguienteOp;
+        actualizarPantallaCalc();
+        return;
+      }
+
+      if (calcOperandoPrevio === null) {
+        calcOperandoPrevio = valor;
+      } else if (calcOperadorPendiente) {
+        const resultado = calcCalcular(calcOperandoPrevio, calcValorActual, calcOperadorPendiente);
+        calcValorActual = resultado;
+        calcOperandoPrevio = parseFloat(resultado);
+      }
+
+      calcEsperandoSegundo = true;
+      calcOperadorPendiente = siguienteOp;
+      actualizarPantallaCalc();
+    }
+
+    let calcHistorial = JSON.parse(localStorage.getItem("mis_gastos_calc_historial") || "[]");
+
+    function toggleHistorialCalc() {
+      const panel = document.getElementById("calc-panel-historial");
+      if (!panel) return;
+      panel.classList.toggle("hidden");
+      if (!panel.classList.contains("hidden")) renderizarHistorialCalc();
+    }
+
+    function renderizarHistorialCalc() {
+      const lista = document.getElementById("calc-lista-historial");
+      if (!lista) return;
+      if (calcHistorial.length === 0) {
+        lista.innerHTML = `<p class="text-center text-neutral-500 text-xs py-8">Sin operaciones recientes</p>`;
+        return;
+      }
+      lista.innerHTML = calcHistorial.map(item => `
+        <button type="button" onclick="usarResultadoHistorialCalc('${item.resRaw}')" class="w-full text-right py-3 px-2 hover:bg-neutral-900 rounded-xl transition flex flex-col items-end">
+          <span class="text-xs text-neutral-400">${item.exp}</span>
+          <span class="text-xl font-semibold text-white">${item.resFmt}</span>
+        </button>
+      `).join("");
+    }
+
+    function usarResultadoHistorialCalc(valor) {
+      calcValorActual = valor;
+      calcOperandoPrevio = null;
+      calcOperadorPendiente = null;
+      calcEsperandoSegundo = false;
+      actualizarPantallaCalc();
+      toggleHistorialCalc();
+    }
+
+    function limpiarHistorialCalc() {
+      calcHistorial = [];
+      localStorage.removeItem("mis_gastos_calc_historial");
+      renderizarHistorialCalc();
+    }
+
+    function calcIgual() {
+      if (calcOperadorPendiente === null || calcOperandoPrevio === null) return;
+      const expTexto = `${formatearNumeroCalc(calcOperandoPrevio.toString())} ${calcOperadorPendiente} ${formatearNumeroCalc(calcValorActual)} =`;
+      const exp = document.getElementById("calc-exp");
+      if (exp) exp.textContent = expTexto;
+
+      const resultado = calcCalcular(calcOperandoPrevio, calcValorActual, calcOperadorPendiente);
+      if (resultado !== "Error") {
+        calcHistorial.unshift({ exp: expTexto, resRaw: resultado, resFmt: formatearNumeroCalc(resultado) });
+        if (calcHistorial.length > 25) calcHistorial.pop();
+        localStorage.setItem("mis_gastos_calc_historial", JSON.stringify(calcHistorial));
+      }
+
+      calcValorActual = resultado;
+      calcOperandoPrevio = null;
+      calcOperadorPendiente = null;
+      calcEsperandoSegundo = false;
+      actualizarPantallaCalc();
+    }
+
+    async function copiarResultadoCalc() {
+      const valor = calcValorActual;
+      let copiado = false;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(valor);
+          copiado = true;
+        } catch (e) {
+          copiado = false;
+        }
+      }
+
+      if (!copiado) {
+        try {
+          const areaTemporal = document.createElement("textarea");
+          areaTemporal.value = valor;
+          areaTemporal.setAttribute("readonly", "");
+          areaTemporal.style.position = "fixed";
+          areaTemporal.style.left = "-9999px";
+          areaTemporal.style.top = "0";
+          document.body.appendChild(areaTemporal);
+          areaTemporal.focus();
+          areaTemporal.select();
+          areaTemporal.setSelectionRange(0, 99999);
+          copiado = document.execCommand("copy");
+          document.body.removeChild(areaTemporal);
+        } catch (err) {
+          copiado = false;
+        }
+      }
+
+      const icono = document.getElementById("calc-icono-copiar");
+      if (icono) {
+        icono.className = copiado 
+          ? "fa-solid fa-check text-emerald-400 text-lg" 
+          : "fa-solid fa-check text-amber-400 text-lg";
+        setTimeout(() => {
+          icono.className = "fa-regular fa-copy text-lg";
+        }, 1500);
+      }
+    }
+
+    window.addEventListener("keydown", (e) => {
+      const modalCalc = document.getElementById("modal-calculadora");
+      if (!modalCalc || modalCalc.classList.contains("hidden")) return;
+
+      const k = e.key;
+      if (!isNaN(k)) {
+        calcDigito(k);
+      } else if (k === "." || k === ",") {
+        calcPunto();
+      } else if (k === "+" || k === "-") {
+        calcOperador(k);
+      } else if (k === "*") {
+        calcOperador("×");
+      } else if (k === "/") {
+        e.preventDefault();
+        calcOperador("÷");
+      } else if (k === "Enter" || k === "=") {
+        e.preventDefault();
+        calcIgual();
+      } else if (k === "Backspace") {
+        calcBorrarAtras();
+      } else if (k === "Escape") {
+        cerrarCalculadora();
+      } else if (k === "%") {
+        calcPorcentaje();
+      }
+    });
 
     window.onload = () => {
       cargarDatos();
