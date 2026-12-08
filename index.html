@@ -783,7 +783,7 @@
       <button class="btn-add" onclick="abrirModal()">+ Moneda</button>
     </div>
     <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Buscar por título, país, signatura o año..." oninput="filtrarMonedas()">
+      <input type="text" id="searchInput" placeholder="Buscar..." oninput="filtrarMonedas()">
       <button id="clearBtn" class="clear-btn" onclick="limpiarBuscador()">✖</button>
     </div>
   </header>
@@ -817,7 +817,7 @@
           <div>
             <!-- Casilla de Signatura Segmentada -->
             <div class="form-group">
-              <label>Signatura (Hoja - Fila / Columna):</label>
+              <label>Signatura:</label>
               <div class="signatura-box-container" id="sigContainer">
                 <!-- Caja 1: Hoja (01-99) -->
                 <input type="text" id="sig_hoja" class="sig-input-num" inputmode="numeric" maxlength="2" placeholder="01" oninput="validarHoja(this)" onblur="formatearHoja(this)" required>
@@ -836,17 +836,17 @@
             </div>
 
             <div class="form-group">
-              <label>Título de la moneda (en mayúsculas)</label>
+              <label>Título de la moneda:</label>
               <input type="text" id="f_titulo" style="text-transform:uppercase" required>
             </div>
 
             <div style="display:flex; gap:10px;">
               <div class="form-group" style="flex:1;">
-                <label>Año</label>
+                <label>Año:</label>
                 <input type="number" id="f_ano" inputmode="numeric" min="2004" max="2030" value="2024" required>
               </div>
               <div class="form-group" style="flex:1.2;">
-                <label>País</label>
+                <label>País:</label>
                 <select id="f_pais" required>
                   <option value="es">España (ES)</option>
                   <option value="de">Alemania (DE)</option>
@@ -877,9 +877,9 @@
             </div>
 
             <div class="form-group">
-              <label>Foto (Cámara móvil / Archivo local)</label>
+              <label>Añadir foto:</label>
               <input type="file" id="f_file" accept="image/*" capture="environment" onchange="procesarArchivo(event)">
-              <label style="margin-top:6px;">O URL de imagen directa / Google Drive</label>
+              <label style="margin-top:6px;">URL foto de la moneda:</label>
               <input type="url" id="f_url" placeholder="https://...">
             </div>
           </div>
@@ -888,33 +888,33 @@
           <div>
             <div style="display:flex; gap:8px;">
               <div class="form-group" style="flex:1;">
-                <label>Precio Compra (€)</label>
+                <label>Precio Compra (€):</label>
                 <input type="number" id="f_pcompra" inputmode="decimal" step="0.01" value="2.00" required>
               </div>
               <div class="form-group" style="flex:1;">
-                <label>Valor Real (€)</label>
+                <label>Valor Real (€):</label>
                 <input type="number" id="f_vreal" inputmode="decimal" step="0.01" value="2.00" required>
               </div>
               <div class="form-group" style="flex:1;">
-                <label>Valor Est. (€)</label>
-                <input type="number" id="f_vest" inputmode="decimal" step="0.01" placeholder="Ej: 3.50">
+                <label>Valor Est. (€):</label>
+                <input type="number" id="f_vest" inputmode="decimal" step="0.01" placeholder="">
               </div>
             </div>
 
             <div class="form-group">
-              <label>Fecha Adquisición</label>
+              <label>Fecha Adquisición:</label>
               <input type="date" id="f_fecha_adq">
             </div>
 
             <div style="display:flex; gap:10px;">
               <div class="form-group" style="flex:1;">
-                <label>Estado</label>
+                <label>Estado:</label>
                 <select id="f_estado">
                   <option value="SC">SC (Sin Circular / UNC)</option>
                   <option value="S/C">S/C (Casi Sin Circular)</option>
                   <option value="EBC">EBC (Excelente Buena Conservación)</option>
-                  <option value="MBC">MBC (Muy Buena Conservación)</option>
                   <option value="BC">BC (Buena Conservación)</option>
+                  <option value="MBC">MBC (Muy Buena Conservación)</option>
                   <option value="Proof">Proof (Fondo Espejo)</option>
                 </select>
               </div>
@@ -928,13 +928,13 @@
             </div>
 
             <div class="form-group">
-              <label>Descripción</label>
-              <textarea id="f_desc" rows="2" placeholder="Motivo de la emisión..."></textarea>
+              <label>Descripción:</label>
+              <textarea id="f_desc" rows="2" placeholder=""></textarea>
             </div>
 
             <div class="form-group">
-              <label>Observaciones</label>
-              <textarea id="f_obs" rows="2" placeholder="Variante, tirada, ceca..."></textarea>
+              <label>Observaciones:</label>
+              <textarea id="f_obs" rows="2" placeholder=""></textarea>
             </div>
           </div>
 
