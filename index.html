@@ -2,8 +2,8 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Numis - Catálogo 2€</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Numis | Catálogo de monedas</title>
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
   <link rel="apple-touch-icon" sizes="512x512" href="img/favicon-512x512.png">
   <link rel="apple-touch-icon" href="img/favicon-512x512.png">
@@ -392,11 +392,26 @@
       padding: 8px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 0.95rem;
+      font-size: 16px; /* Evita el zoom automático en iOS Safari */
       color: #1e293b;
       background-color: #ffffff;
       -webkit-appearance: none;
       appearance: none;
+    }
+
+    @media (max-width: 768px) {
+      .modal, .detail-overlay {
+        padding: 0 !important;
+      }
+      .modal-content, .detail-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        border-radius: 0 !important;
+        overflow-y: auto !important;
+        padding: 18px 16px 32px 16px !important;
+      }
     }
     textarea {
       height: auto;
@@ -886,17 +901,17 @@
 
           <!-- Columna Derecha -->
           <div>
-            <div style="display:flex; gap:8px;">
+            <div style="display:flex; gap:8px; align-items:flex-end;">
               <div class="form-group" style="flex:1;">
-                <label>Precio Compra (€):</label>
+                <label style="min-height:30px; display:flex; align-items:flex-end;">P. Compra (€):</label>
                 <input type="number" id="f_pcompra" inputmode="decimal" step="0.01" value="2.00" required>
               </div>
               <div class="form-group" style="flex:1;">
-                <label>Valor Real (€):</label>
+                <label style="min-height:30px; display:flex; align-items:flex-end;">Valor Real (€):</label>
                 <input type="number" id="f_vreal" inputmode="decimal" step="0.01" value="2.00" required>
               </div>
               <div class="form-group" style="flex:1;">
-                <label>Valor Est. (€):</label>
+                <label style="min-height:30px; display:flex; align-items:flex-end;">Valor Est. (€):</label>
                 <input type="number" id="f_vest" inputmode="decimal" step="0.01" placeholder="">
               </div>
             </div>
@@ -1075,13 +1090,13 @@
       const categorias = [...new Set(inventario.map(m => (m.categoria || "").trim()).filter(c => c !== ""))].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
 
       select.innerHTML = '<option value="">-- Sin categoría --</option>';
+      select.innerHTML += '<option value="__NUEVA__">➕ [Añadir nueva...]</option>';
       categorias.forEach(cat => {
         const opt = document.createElement("option");
         opt.value = cat;
         opt.innerText = cat;
         select.appendChild(opt);
       });
-      select.innerHTML += '<option value="__NUEVA__">➕ [Añadir nueva...]</option>';
 
       if (valorSeleccionado) {
         select.value = valorSeleccionado;
@@ -1473,7 +1488,16 @@
       document.getElementById("d_signatura").innerText = monedaSeleccionada.signatura || "-";
       document.getElementById("d_flag").src = getFlagSvg(monedaSeleccionada.pais);
       document.getElementById("d_pais_ano").innerText = `${(monedaSeleccionada.pais || '').toUpperCase()} • ${monedaSeleccionada.ano || ''}`;
-      document.getElementById("d_estado").innerText = monedaSeleccionada.estado || 'SC';
+      const descripcionesEstado = {
+        "SC": "SC (Sin Circular / UNC)",
+        "S/C": "S/C (Casi Sin Circular)",
+        "EBC": "EBC (Excelente Buena Conservación)",
+        "BC": "BC (Buena Conservación)",
+        "MBC": "MBC (Muy Buena Conservación)",
+        "Proof": "Proof (Fondo Espejo)"
+      };
+      const estadoCode = monedaSeleccionada.estado || 'SC';
+      document.getElementById("d_estado").innerText = descripcionesEstado[estadoCode] || estadoCode;
       document.getElementById("d_cat").innerText = monedaSeleccionada.categoria || 'Sin categoría';
       document.getElementById("d_fecha_adq").innerText = formatearFechaConDia(monedaSeleccionada.fechaAdquisicion);
       document.getElementById("d_pcompra").innerText = `${parseFloat(monedaSeleccionada.precioCompra !== undefined && monedaSeleccionada.precioCompra !== "" ? monedaSeleccionada.precioCompra : 2).toFixed(2)} €`;
