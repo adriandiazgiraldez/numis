@@ -161,7 +161,7 @@
       height: 165px;
       border-radius: 50%;
       background: #ffffff;
-      border: 2px dashed #94a3b8;
+      border: 2px solid #000000;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -624,7 +624,7 @@
       width: 150px;
       height: 150px;
       border-radius: 50%;
-      border: 3px dashed #cbd5e1;
+      border: 3px solid #000000;
       margin: 8px auto 14px auto;
       overflow: hidden;
       display: flex;
@@ -632,6 +632,80 @@
       justify-content: center;
       background: #fafafa;
       box-shadow: inset 0 0 12px rgba(0,0,0,0.15);
+    }
+
+    /* Barra superior de Paginación y Contador */
+    .paginacion-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 4px;
+      font-weight: 700;
+    }
+
+    .paginacion-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #1e3a8a;
+      font-size: 1.05rem;
+    }
+
+    .btn-nav-pag {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      font-weight: bold;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .btn-nav-pag:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+    .btn-nav-pag:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .contador-monedas-txt {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #334155;
+      background: #e2e8f0;
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+
+    /* Paginación Inferior numérica < 1, 2, 3 > */
+    .paginacion-bottom-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      margin: 20px 0 10px 0;
+    }
+    .pag-num-btn {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pag-num-btn.active {
+      background: #1e3a8a;
+      color: #ffffff;
+      border-color: #1e3a8a;
     }
     .detail-img-box img {
       width: 100%;
@@ -716,7 +790,21 @@
 
   <div class="container">
     <div id="loading">Sincronizando con Google Sheets...</div>
+
+    <!-- Barra Superior: Navegación y Contador X/Total Monedas -->
+    <div class="paginacion-top-bar" id="paginacionTopBar">
+      <div class="paginacion-controls">
+        <button class="btn-nav-pag" id="btnPagPrev" onclick="cambiarPagina(-1)">◀</button>
+        <span id="txtPaginaActual">PÁGINA 1</span>
+        <button class="btn-nav-pag" id="btnPagNext" onclick="cambiarPagina(1)">▶</button>
+      </div>
+      <div class="contador-monedas-txt" id="txtContadorMonedas">0 / 0 MONEDAS</div>
+    </div>
+
     <div class="blister-grid" id="gridContainer"></div>
+
+    <!-- Barra Inferior: Selector Numérico < 1, 2, 3... > -->
+    <div class="paginacion-bottom-bar" id="paginacionBottomBar"></div>
   </div>
 
   <!-- Formulario Modal para Añadir Moneda -->
@@ -926,6 +1014,49 @@
 
     let inventario = [];
     let imagenBase64 = "";
+
+    /* Variables de paginación y control de parpadeo */
+    const MONEDAS_POR_PAGINA = 20;
+    let paginaActual = 1;
+    let listaFiltradaActual = [];
+    let ultimoInventarioHash = "";
+
+    function cambiarPagina(delta) {
+      const totalPaginas = Math.ceil(listaFiltradaActual.length / MONEDAS_POR_PAGINA) || 1;
+      const nuevaPag = paginaActual + delta;
+      if (nuevaPag >= 1 && nuevaPag <= totalPaginas) {
+        paginaActual = nuevaPag;
+        renderizar(listaFiltradaActual);
+      }
+    }
+
+    function irAPagina(num) {
+      paginaActual = num;
+      renderizar(listaFiltradaActual);
+    }
+
+    // Navegación con flechas del teclado en PC
+    document.addEventListener("keydown", (e) => {
+      const modalAdd = document.getElementById("modalMoneda");
+      const modalDet = document.getElementById("modalDetalle");
+      const modalZoom = document.getElementById("imgZoomModal");
+      const dialPop = document.getElementById("dialPopup");
+      
+      const hayModalAbierto = (modalAdd && modalAdd.style.display === "flex") ||
+                              (modalDet && modalDet.style.display === "flex") ||
+                              (modalZoom && modalZoom.style.display === "flex") ||
+                              (dialPop && dialPop.style.display === "flex");
+
+      if (hayModalAbierto || document.activeElement.tagName === "INPUT" || document.activeElement.tagName === "TEXTAREA") {
+        return;
+      }
+
+      if (e.key === "ArrowLeft") {
+        cambiarPagina(-1);
+      } else if (e.key === "ArrowRight") {
+        cambiarPagina(1);
+      }
+    });
 
     // Actualiza el desplegable de categorías ordenadas alfabéticamente
     function actualizarSelectCategorias(valorSeleccionado = "") {
@@ -1156,45 +1287,108 @@
     ========================================================== */
     async function cargarDatos(silencioso = false) {
       const loading = document.getElementById("loading");
-      if (!silencioso && loading) loading.style.display = "block";
+      if (!silencioso && loading && inventario.length === 0) loading.style.display = "block";
 
       try {
-        // Timestamp anti-caché para leer siempre la hoja actualizada al instante
         const res = await fetch(`${SCRIPT_URL}?action=read&_t=${Date.now()}`);
         const data = await res.json();
-        inventario = Array.isArray(data) ? data : [];
-        ordenarInventarioPorSignatura();
-        localStorage.setItem("numis_cache", JSON.stringify(inventario));
+        
+        if (Array.isArray(data)) {
+          // Si los datos no han cambiado, no re-renderiza y evita que las imágenes parpadeen
+          const nuevoHash = JSON.stringify(data);
+          if (nuevoHash !== ultimoInventarioHash) {
+            ultimoInventarioHash = nuevoHash;
+            inventario = data;
+            ordenarInventarioPorSignatura();
+            localStorage.setItem("numis_cache", JSON.stringify(inventario));
+            actualizarSelectCategorias();
+            filtrarMonedas();
+            verificarSignaturaDuplicada();
+          }
+        }
       } catch (err) {
         console.warn("Error de conexión al cargar datos:", err);
         if (inventario.length === 0) {
           const cache = localStorage.getItem("numis_cache");
-          if (cache) inventario = JSON.parse(cache);
+          if (cache) {
+            inventario = JSON.parse(cache);
+            ordenarInventarioPorSignatura();
+            actualizarSelectCategorias();
+            filtrarMonedas();
+            verificarSignaturaDuplicada();
+          }
         }
       } finally {
-        if (!silencioso && loading) loading.style.display = "none";
-        actualizarSelectCategorias();
-        renderizar(inventario);
-        verificarSignaturaDuplicada();
+        if (loading) loading.style.display = "none";
       }
     }
 
     function renderizar(lista) {
+      listaFiltradaActual = lista;
       const grid = document.getElementById("gridContainer");
+      const totalMonedas = inventario.length;
+      const totalFiltradas = lista.length;
+      const totalPaginas = Math.ceil(totalFiltradas / MONEDAS_POR_PAGINA) || 1;
+
+      if (paginaActual > totalPaginas) paginaActual = totalPaginas;
+
+      const inicio = (paginaActual - 1) * MONEDAS_POR_PAGINA;
+      const fin = inicio + MONEDAS_POR_PAGINA;
+      const monedasPagina = lista.slice(inicio, fin);
+
+      // Actualizar información superior de paginación
+      const txtPag = document.getElementById("txtPaginaActual");
+      const btnPrev = document.getElementById("btnPagPrev");
+      const btnNext = document.getElementById("btnPagNext");
+      const txtContador = document.getElementById("txtContadorMonedas");
+
+      if (txtPag) txtPag.innerText = `PÁGINA ${paginaActual}`;
+      if (btnPrev) btnPrev.disabled = (paginaActual <= 1);
+      if (btnNext) btnNext.disabled = (paginaActual >= totalPaginas);
+      if (txtContador) txtContador.innerText = `${monedasPagina.length} / ${totalMonedas} MONEDAS`;
+
+      // Renderizar números de página inferiores < 1, 2, 3... >
+      const bottomBar = document.getElementById("paginacionBottomBar");
+      if (bottomBar) {
+        bottomBar.innerHTML = "";
+        if (totalPaginas > 1) {
+          const prevBtn = document.createElement("button");
+          prevBtn.className = "pag-num-btn";
+          prevBtn.innerText = "◀";
+          prevBtn.disabled = (paginaActual <= 1);
+          prevBtn.onclick = () => cambiarPagina(-1);
+          bottomBar.appendChild(prevBtn);
+
+          for (let i = 1; i <= totalPaginas; i++) {
+            const numBtn = document.createElement("button");
+            numBtn.className = `pag-num-btn ${i === paginaActual ? 'active' : ''}`;
+            numBtn.innerText = i;
+            numBtn.onclick = () => irAPagina(i);
+            bottomBar.appendChild(numBtn);
+          }
+
+          const nextBtn = document.createElement("button");
+          nextBtn.className = "pag-num-btn";
+          nextBtn.innerText = "▶";
+          nextBtn.disabled = (paginaActual >= totalPaginas);
+          nextBtn.onclick = () => cambiarPagina(1);
+          bottomBar.appendChild(nextBtn);
+        }
+      }
+
       grid.innerHTML = "";
 
-      if (lista.length === 0) {
+      if (monedasPagina.length === 0) {
         grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding:30px; color:#777;">No se encontraron monedas.</div>`;
         return;
       }
 
-      lista.forEach((m, idx) => {
+      monedasPagina.forEach((m) => {
         const flag = getFlagSvg(m.pais);
         const fotoSrc = normalizarUrlFoto(m.foto);
 
         const card = document.createElement("div");
         card.className = "coin-holder";
-        // Si hace clic en cualquier parte de la tarjeta (fuera del círculo), abre los detalles completos
         card.onclick = (e) => {
           verDetalleMoneda(m.id || m.signatura);
         };
@@ -1210,7 +1404,7 @@
             <img src="${fotoSrc}" alt="${m.titulo}" loading="lazy" onerror="this.src='https://via.placeholder.com/150/ffffff/555555?text=2+EURO'">
           </div>
 
-          <!-- Valores bajo la moneda: Estimado (azul, izq.) y Real (verde, dcha.) -->
+          <!-- Valores bajo la moneda -->
           <div class="holder-prices">
             <span class="price-estimado" title="Valor Estimado">Est: ${parseFloat(m.valorEstimado || 2).toFixed(2)} €</span>
             <span class="price-real" title="Valor Real">Real: ${parseFloat(m.valorReal || 2).toFixed(2)} €</span>
@@ -1250,6 +1444,7 @@
         normalizeText(m.ano).includes(q) ||
         normalizeText(m.descripcion).includes(q)
       );
+      paginaActual = 1;
       renderizar(filtrados);
     }
 
