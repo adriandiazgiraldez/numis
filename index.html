@@ -1101,9 +1101,15 @@
             </div>
 
             <div class="form-group">
-              <label>Añadir foto:</label>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <label style="margin-bottom:0;">Añadir foto:</label>
+                <button type="button" onclick="quitarFotoSubida()" style="background:#fee2e2; color:#dc2626; border:none; padding:2px 8px; border-radius:5px; font-size:0.72rem; font-weight:700; cursor:pointer;">✖ Quitar foto</button>
+              </div>
               <input type="file" id="f_file" accept="image/*" capture="environment" onchange="procesarArchivo(event)">
-              <label style="margin-top:6px;">URL foto de la moneda:</label>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; margin-bottom:4px;">
+                <label style="margin-bottom:0;">URL foto de la moneda:</label>
+                <button type="button" onclick="borrarUrlFoto()" style="background:#fee2e2; color:#dc2626; border:none; padding:2px 8px; border-radius:5px; font-size:0.72rem; font-weight:700; cursor:pointer;">✖ Borrar URL</button>
+              </div>
               <input type="url" id="f_url" placeholder="https://...">
             </div>
           </div>
@@ -2013,6 +2019,7 @@
       cerrarModalDetalleDirecto();
 
       monedaEnEdicionId = monedaSeleccionada.id || monedaSeleccionada.signatura;
+      fotoEliminada = false;
 
       // Cargar datos en el formulario
       const sigParts = (monedaSeleccionada.signatura || "01-A/1").split(/[-/]/);
@@ -2286,7 +2293,21 @@
       imgCors.src = srcOriginal;
     }
 
+    let fotoEliminada = false;
+
+    function quitarFotoSubida() {
+      document.getElementById("f_file").value = "";
+      imagenBase64 = "";
+      fotoEliminada = true;
+    }
+
+    function borrarUrlFoto() {
+      document.getElementById("f_url").value = "";
+      fotoEliminada = true;
+    }
+
     function procesarArchivo(event) {
+      fotoEliminada = false;
       const file = event.target.files[0];
       if (file) {
         const reader = new FileReader();
@@ -2341,7 +2362,7 @@
         nuevaMoneda.action = "update";
         const idx = inventario.findIndex(m => (m.id === monedaEnEdicionId || m.signatura === monedaEnEdicionId));
         if (idx !== -1) {
-          if (!nuevaMoneda.foto && inventario[idx].foto) nuevaMoneda.foto = inventario[idx].foto;
+          if (!nuevaMoneda.foto && !fotoEliminada && inventario[idx].foto) nuevaMoneda.foto = inventario[idx].foto;
           inventario[idx] = { ...inventario[idx], ...nuevaMoneda };
         }
       } else {
