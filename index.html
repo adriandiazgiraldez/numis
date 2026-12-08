@@ -941,7 +941,15 @@
   </header>
 
   <div class="container">
-    <div id="loading">Sincronizando con Google Sheets...</div>
+    <div id="loading" style="max-width: 420px; margin: 12px auto; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 12px 16px; color: #1e40af;">
+      <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 700; margin-bottom: 8px;">
+        <span>Sincronizando el catálogo...</span>
+        <span id="loadingPct">0%</span>
+      </div>
+      <div style="width: 100%; height: 7px; background: #dbeafe; border-radius: 999px; overflow: hidden;">
+        <div id="loadingBar" style="width: 0%; height: 100%; background: #1e3a8a; border-radius: 999px; transition: width 0.25s ease;"></div>
+      </div>
+    </div>
 
     <!-- Tarjetas de Resumen de Valores -->
     <div class="summary-cards-grid">
@@ -1628,7 +1636,22 @@
     ========================================================== */
     async function cargarDatos(silencioso = false) {
       const loading = document.getElementById("loading");
-      if (!silencioso && loading && inventario.length === 0) loading.style.display = "block";
+      const bar = document.getElementById("loadingBar");
+      const pct = document.getElementById("loadingPct");
+      let prog = 10, timerProg = null;
+
+      if (!silencioso && loading && inventario.length === 0) {
+        loading.style.display = "block";
+        if (bar) bar.style.width = "10%";
+        if (pct) pct.innerText = "10%";
+        timerProg = setInterval(() => {
+          if (prog < 90) {
+            prog += Math.max(2, (90 - prog) * 0.18);
+            if (bar) bar.style.width = Math.round(prog) + "%";
+            if (pct) pct.innerText = Math.round(prog) + "%";
+          }
+        }, 160);
+      }
 
       try {
         const res = await fetch(`${SCRIPT_URL}?action=read&_t=${Date.now()}`);
@@ -1660,7 +1683,10 @@
           }
         }
       } finally {
-        if (loading) loading.style.display = "none";
+        if (timerProg) clearInterval(timerProg);
+        if (bar) bar.style.width = "100%";
+        if (pct) pct.innerText = "100%";
+        setTimeout(() => { if (loading) loading.style.display = "none"; }, 220);
       }
     }
 
