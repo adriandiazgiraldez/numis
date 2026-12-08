@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Numis - Catálogo 2€</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="img/favicon-512x512.png">
+  <link rel="apple-touch-icon" href="img/favicon-512x512.png">
   <style>
     :root {
       --bg: #f4f6f9;
@@ -359,23 +362,48 @@
 
     .modal-content {
       background: white;
-      padding: 20px;
+      padding: 24px 28px;
       border-radius: 12px;
       width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
+      max-width: 760px;
+      max-height: 94vh;
       overflow-y: auto;
     }
 
+    @media (min-width: 680px) {
+      .modal-content {
+        overflow-y: visible;
+      }
+      .modal-form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        column-gap: 20px;
+      }
+      .modal-col-full {
+        grid-column: 1 / -1;
+      }
+    }
+
     .form-group { margin-bottom: 12px; }
-    label { display: block; font-size: 0.78rem; font-weight: bold; margin-bottom: 3px; color: #444; }
+    label { display: block; font-size: 0.78rem; font-weight: bold; margin-bottom: 4px; color: #444; }
     input, select, textarea {
       width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
+      height: 42px;
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
       font-size: 0.95rem;
+      color: #1e293b;
+      background-color: #ffffff;
+      -webkit-appearance: none;
+      appearance: none;
     }
+    textarea {
+      height: auto;
+      min-height: 60px;
+      resize: vertical;
+    }
+    /*
 
     /* ESTILO DE LA CAJA DE SIGNATURA TRIPARTITA */
     .signatura-box-container {
@@ -677,7 +705,7 @@
 
   <header>
     <div class="top-bar">
-      <h1>🪙 Numis</h1>
+      <h1><img src="img/favicon-512x512.png" alt="Logo" style="width:28px; height:28px; border-radius:6px; object-fit:cover; vertical-align:middle;"> Numis</h1>
       <button class="btn-add" onclick="abrirModal()">+ Moneda</button>
     </div>
     <div class="search-bar">
@@ -696,124 +724,132 @@
     <div class="modal-content">
       <h3 style="margin-bottom:15px; font-size: 1.15rem;">Añadir Moneda al Blíster</h3>
       <form id="coinForm" onsubmit="guardarMoneda(event)">
-        
-        <!-- Casilla de Signatura Segmentada -->
-        <div class="form-group">
-          <label>Signatura (Hoja - Fila / Columna):</label>
-          <div class="signatura-box-container" id="sigContainer">
-            <!-- Caja 1: Hoja (01-99) -->
-            <input type="text" id="sig_hoja" class="sig-input-num" inputmode="numeric" maxlength="2" placeholder="01" oninput="validarHoja(this)" onblur="formatearHoja(this)" required>
-            
-            <span class="sig-separator">-</span>
+        <div class="modal-form-grid">
+          <!-- Columna Izquierda -->
+          <div>
+            <!-- Casilla de Signatura Segmentada -->
+            <div class="form-group">
+              <label>Signatura (Hoja - Fila / Columna):</label>
+              <div class="signatura-box-container" id="sigContainer">
+                <!-- Caja 1: Hoja (01-99) -->
+                <input type="text" id="sig_hoja" class="sig-input-num" inputmode="numeric" maxlength="2" placeholder="01" oninput="validarHoja(this)" onblur="formatearHoja(this)" required>
+                
+                <span class="sig-separator">-</span>
 
-            <!-- Caja 2: Fila (Dial A-E) -->
-            <div id="sig_fila" class="sig-dial-btn" onclick="abrirDial('fila')">A</div>
+                <!-- Caja 2: Fila (Dial A-E) -->
+                <div id="sig_fila" class="sig-dial-btn" onclick="abrirDial('fila')">A</div>
 
-            <span class="sig-separator">/</span>
+                <span class="sig-separator">/</span>
 
-            <!-- Caja 3: Columna (Dial 1-4) -->
-            <div id="sig_col" class="sig-dial-btn" onclick="abrirDial('col')">1</div>
-          </div>
-          <div id="sigErrorMsg">⚠️ Esta signatura ya existe en tu catálogo.</div>
-        </div>
+                <!-- Caja 3: Columna (Dial 1-4) -->
+                <div id="sig_col" class="sig-dial-btn" onclick="abrirDial('col')">1</div>
+              </div>
+              <div id="sigErrorMsg">⚠️ Esta signatura ya existe en tu catálogo.</div>
+            </div>
 
-        <div class="form-group">
-          <label>Título de la moneda (en mayúsculas)</label>
-          <input type="text" id="f_titulo" style="text-transform:uppercase" required>
-        </div>
+            <div class="form-group">
+              <label>Título de la moneda (en mayúsculas)</label>
+              <input type="text" id="f_titulo" style="text-transform:uppercase" required>
+            </div>
 
-        <div style="display:flex; gap:10px;">
-          <div class="form-group" style="flex:1;">
-            <label>Año</label>
-            <input type="number" id="f_ano" inputmode="numeric" min="2004" max="2030" value="2024" required>
-          </div>
-          <div class="form-group" style="flex:1.2;">
-            <label>País</label>
-            <select id="f_pais" required>
-              <option value="es">España (ES)</option>
-              <option value="de">Alemania (DE)</option>
-              <option value="fr">Francia (FR)</option>
-              <option value="it">Italia (IT)</option>
-              <option value="pt">Portugal (PT)</option>
-              <option value="at">Austria (AT)</option>
-              <option value="be">Bélgica (BE)</option>
-              <option value="nl">Países Bajos (NL)</option>
-              <option value="gr">Grecia (GR)</option>
-              <option value="fi">Finlandia (FI)</option>
-              <option value="ie">Irlanda (IE)</option>
-              <option value="sk">Eslovaquia (SK)</option>
-              <option value="si">Eslovenia (SI)</option>
-              <option value="ee">Estonia (EE)</option>
-              <option value="lv">Letonia (LV)</option>
-              <option value="lt">Lituania (LT)</option>
-              <option value="cy">Chipre (CY)</option>
-              <option value="mt">Malta (MT)</option>
-              <option value="lu">Luxemburgo (LU)</option>
-              <option value="hr">Croacia (HR)</option>
-              <option value="ad">Andorra (AD)</option>
-              <option value="mc">Mónaco (MC)</option>
-              <option value="sm">San Marino (SM)</option>
-              <option value="va">Vaticano (VA)</option>
-            </select>
-          </div>
-        </div>
+            <div style="display:flex; gap:10px;">
+              <div class="form-group" style="flex:1;">
+                <label>Año</label>
+                <input type="number" id="f_ano" inputmode="numeric" min="2004" max="2030" value="2024" required>
+              </div>
+              <div class="form-group" style="flex:1.2;">
+                <label>País</label>
+                <select id="f_pais" required>
+                  <option value="es">España (ES)</option>
+                  <option value="de">Alemania (DE)</option>
+                  <option value="fr">Francia (FR)</option>
+                  <option value="it">Italia (IT)</option>
+                  <option value="pt">Portugal (PT)</option>
+                  <option value="at">Austria (AT)</option>
+                  <option value="be">Bélgica (BE)</option>
+                  <option value="nl">Países Bajos (NL)</option>
+                  <option value="gr">Grecia (GR)</option>
+                  <option value="fi">Finlandia (FI)</option>
+                  <option value="ie">Irlanda (IE)</option>
+                  <option value="sk">Eslovaquia (SK)</option>
+                  <option value="si">Eslovenia (SI)</option>
+                  <option value="ee">Estonia (EE)</option>
+                  <option value="lv">Letonia (LV)</option>
+                  <option value="lt">Lituania (LT)</option>
+                  <option value="cy">Chipre (CY)</option>
+                  <option value="mt">Malta (MT)</option>
+                  <option value="lu">Luxemburgo (LU)</option>
+                  <option value="hr">Croacia (HR)</option>
+                  <option value="ad">Andorra (AD)</option>
+                  <option value="mc">Mónaco (MC)</option>
+                  <option value="sm">San Marino (SM)</option>
+                  <option value="va">Vaticano (VA)</option>
+                </select>
+              </div>
+            </div>
 
-        <div class="form-group">
-          <label>Foto (Cámara móvil / Archivo local)</label>
-          <input type="file" id="f_file" accept="image/*" capture="environment" onchange="procesarArchivo(event)">
-          <label style="margin-top:6px;">O URL de imagen directa / Google Drive</label>
-          <input type="url" id="f_url" placeholder="https://...">
-        </div>
-
-        <div style="display:flex; gap:10px;">
-          <div class="form-group" style="flex:1;">
-            <label>Valor Real (€)</label>
-            <input type="number" id="f_vreal" inputmode="decimal" step="0.01" value="2.00" required>
-          </div>
-          <div class="form-group" style="flex:1;">
-            <label>Valor Estimado (€)</label>
-            <input type="number" id="f_vest" inputmode="decimal" step="0.01" placeholder="Ej: 3.50">
-          </div>
-          <div class="form-group" style="flex:1.2;">
-            <label>Fecha Adquisición</label>
-            <input type="date" id="f_fecha_adq">
-          </div>
-        </div>
-
-        <div style="display:flex; gap:10px;">
-          <div class="form-group" style="flex:1;">
-            <label>Estado</label>
-            <select id="f_estado">
-              <option value="SC">SC (Sin Circular / UNC)</option>
-              <option value="S/C">S/C (Casi Sin Circular)</option>
-              <option value="EBC">EBC (Excelente Buena Conservación)</option>
-              <option value="MBC">MBC (Muy Buena Conservación)</option>
-              <option value="BC">BC (Buena Conservación)</option>
-              <option value="Proof">Proof (Fondo Espejo)</option>
-            </select>
-          </div>
-          <div class="form-group" style="flex:1;">
-            <label>Categoría</label>
-            <div style="display:flex; gap:4px;">
-              <select id="f_cat_select" onchange="gestionarSeleccionCategoria(this)"></select>
-              <input type="text" id="f_cat_nueva" placeholder="Nueva..." style="display:none;" onblur="cerrarNuevaCategoria(this)">
+            <div class="form-group">
+              <label>Foto (Cámara móvil / Archivo local)</label>
+              <input type="file" id="f_file" accept="image/*" capture="environment" onchange="procesarArchivo(event)">
+              <label style="margin-top:6px;">O URL de imagen directa / Google Drive</label>
+              <input type="url" id="f_url" placeholder="https://...">
             </div>
           </div>
-        </div>
 
-        <div class="form-group">
-          <label>Descripción</label>
-          <textarea id="f_desc" rows="2" placeholder="Motivo de la emisión..."></textarea>
-        </div>
+          <!-- Columna Derecha -->
+          <div>
+            <div style="display:flex; gap:10px;">
+              <div class="form-group" style="flex:1;">
+                <label>Valor Real (€)</label>
+                <input type="number" id="f_vreal" inputmode="decimal" step="0.01" value="2.00" required>
+              </div>
+              <div class="form-group" style="flex:1;">
+                <label>Valor Estimado (€)</label>
+                <input type="number" id="f_vest" inputmode="decimal" step="0.01" placeholder="Ej: 3.50">
+              </div>
+              <div class="form-group" style="flex:1.2;">
+                <label>Fecha Adquisición</label>
+                <input type="date" id="f_fecha_adq">
+              </div>
+            </div>
 
-        <div class="form-group">
-          <label>Observaciones</label>
-          <textarea id="f_obs" rows="2" placeholder="Variante, tirada, ceca..."></textarea>
-        </div>
+            <div style="display:flex; gap:10px;">
+              <div class="form-group" style="flex:1;">
+                <label>Estado</label>
+                <select id="f_estado">
+                  <option value="SC">SC (Sin Circular / UNC)</option>
+                  <option value="S/C">S/C (Casi Sin Circular)</option>
+                  <option value="EBC">EBC (Excelente Buena Conservación)</option>
+                  <option value="MBC">MBC (Muy Buena Conservación)</option>
+                  <option value="BC">BC (Buena Conservación)</option>
+                  <option value="Proof">Proof (Fondo Espejo)</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex:1;">
+                <label>Categoría</label>
+                <div style="display:flex; gap:4px;">
+                  <select id="f_cat_select" onchange="gestionarSeleccionCategoria(this)"></select>
+                  <input type="text" id="f_cat_nueva" placeholder="Nueva..." style="display:none;" onblur="cerrarNuevaCategoria(this)">
+                </div>
+              </div>
+            </div>
 
-        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
-          <button type="button" onclick="cerrarModal()" style="padding:8px 14px; border:none; background:#e2e8f0; border-radius:6px; cursor:pointer;">Cancelar</button>
-          <button type="submit" class="btn-add" id="btnGuardar">Guardar</button>
+            <div class="form-group">
+              <label>Descripción</label>
+              <textarea id="f_desc" rows="2" placeholder="Motivo de la emisión..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>Observaciones</label>
+              <textarea id="f_obs" rows="2" placeholder="Variante, tirada, ceca..."></textarea>
+            </div>
+          </div>
+
+          <!-- Botones de Acción (Ancho completo) -->
+          <div class="modal-col-full" style="display:flex; justify-content:flex-end; gap:10px; margin-top:10px;">
+            <button type="button" onclick="cerrarModal()" style="padding:8px 14px; border:none; background:#e2e8f0; border-radius:6px; cursor:pointer;">Cancelar</button>
+            <button type="submit" class="btn-add" id="btnGuardar">Guardar</button>
+          </div>
         </div>
       </form>
     </div>
@@ -990,6 +1026,21 @@
         .trim();
     }
 
+    function ordenarInventarioPorSignatura() {
+      const filasOrden = ['A', 'B', 'C', 'D', 'E'];
+      inventario.sort((a, b) => {
+        const parseSig = (sig) => {
+          const m = (sig || "").trim().match(/^(\d{1,2})-([A-E])\/([1-4])$/i);
+          if (!m) return 999999;
+          const hoja = parseInt(m[1], 10);
+          const fIdx = filasOrden.indexOf(m[2].toUpperCase());
+          const col = parseInt(m[3], 10);
+          return (hoja * 100) + (fIdx * 10) + col;
+        };
+        return parseSig(a.signatura) - parseSig(b.signatura);
+      });
+    }
+
     /* ==========================================================
        GESTIÓN DE LA SIGNATURA Y POPUP DIAL
     ========================================================== */
@@ -1112,6 +1163,7 @@
         const res = await fetch(`${SCRIPT_URL}?action=read&_t=${Date.now()}`);
         const data = await res.json();
         inventario = Array.isArray(data) ? data : [];
+        ordenarInventarioPorSignatura();
         localStorage.setItem("numis_cache", JSON.stringify(inventario));
       } catch (err) {
         console.warn("Error de conexión al cargar datos:", err);
@@ -1435,8 +1487,9 @@
       } else {
         nuevaMoneda.id = "NUM-" + Date.now();
         nuevaMoneda.action = "create";
-        inventario.unshift(nuevaMoneda);
+        inventario.push(nuevaMoneda);
       }
+      ordenarInventarioPorSignatura();
 
       localStorage.setItem("numis_cache", JSON.stringify(inventario));
       renderizar(inventario);
