@@ -1563,12 +1563,14 @@
       if (nuevaPag >= 1 && nuevaPag <= totalPaginas) {
         paginaActual = nuevaPag;
         renderizar(listaFiltradaActual);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
 
     function irAPagina(num) {
       paginaActual = num;
       renderizar(listaFiltradaActual);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // Navegación con flechas del teclado en PC
