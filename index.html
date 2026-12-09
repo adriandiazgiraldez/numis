@@ -2385,6 +2385,10 @@
       dragMoneda = moneda;
       ignorarProximoClick = true;
 
+      document.body.style.userSelect = "none";
+      document.body.style.webkitUserSelect = "none";
+      if (window.getSelection) window.getSelection().removeAllRanges();
+
       const grid = document.getElementById("gridContainer");
       if (grid) grid.classList.add("jiggle-mode");
 
@@ -2434,6 +2438,8 @@
         document.removeEventListener("mousemove", moverArrastre);
         document.removeEventListener("mouseup", soltarArrastre);
 
+        document.body.style.userSelect = "";
+        document.body.style.webkitUserSelect = "";
         if (grid) grid.classList.remove("jiggle-mode");
         if (dragGhost) { dragGhost.remove(); dragGhost = null; }
         card.style.opacity = "";
