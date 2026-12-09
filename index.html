@@ -573,12 +573,13 @@
     .detail-card {
       background: #ffffff;
       border-radius: 16px;
-      width: 95%;
-      max-width: 820px; /* Más ancha para ver todo sin scroll */
+      width: 96%;
+      max-width: 1140px;
+      max-height: 92vh;
       box-shadow: 0 20px 45px rgba(0,0,0,0.3);
       position: relative;
       padding: 22px 26px;
-      overflow: visible; /* Elimina la barra de scroll */
+      overflow-y: auto;
     }
 
     /* Distribución en 2 columnas para no necesitar scroll vertical */
@@ -613,6 +614,9 @@
         grid-row: 2;
         margin-bottom: 8px;
         font-size: 0.84rem;
+      }
+      .detail-card .detail-table td.lbl {
+        width: 170px;
       }
       .detail-card .detail-actions {
         grid-column: 1 / -1;
@@ -1159,12 +1163,12 @@
           <div>
             <div style="display:flex; gap:8px; align-items:flex-end;">
               <div class="form-group" style="flex:1;">
-                <label style="min-height:30px; display:flex; align-items:flex-end;">P. Compra (€):</label>
-                <input type="number" id="f_pcompra" inputmode="decimal" step="0.01" value="2.00" required>
-              </div>
-              <div class="form-group" style="flex:1;">
                 <label style="min-height:30px; display:flex; align-items:flex-end;">Valor Real (€):</label>
                 <input type="number" id="f_vreal" inputmode="decimal" step="0.01" value="2.00" required>
+              </div>
+              <div class="form-group" style="flex:1;">
+                <label style="min-height:30px; display:flex; align-items:flex-end;">P. Compra (€):</label>
+                <input type="number" id="f_pcompra" inputmode="decimal" step="0.01" value="2.00" required>
               </div>
               <div class="form-group" style="flex:1;">
                 <label style="min-height:30px; display:flex; align-items:flex-end;">Valor Est. (€):</label>
@@ -1172,9 +1176,15 @@
               </div>
             </div>
 
-            <div class="form-group">
-              <label>Fecha Adquisición:</label>
-              <input type="date" id="f_fecha_adq">
+            <div style="display:flex; gap:10px;">
+              <div class="form-group" style="flex:1;">
+                <label>Fecha Adquisición:</label>
+                <input type="date" id="f_fecha_adq">
+              </div>
+              <div class="form-group" style="flex:1;">
+                <label>Tirada:</label>
+                <input type="number" id="f_tirada" inputmode="numeric" min="0" placeholder="">
+              </div>
             </div>
 
             <div style="display:flex; gap:10px;">
@@ -1256,6 +1266,10 @@
         <tr>
           <td class="lbl">Valor Real / Est.:</td>
           <td class="val"><span id="d_vreal">2.00 €</span> / <span id="d_vest" style="color:var(--accent);">-</span></td>
+        </tr>
+        <tr>
+          <td class="lbl">Tirada:</td>
+          <td class="val" id="d_tirada">-</td>
         </tr>
         <tr class="detail-row-full">
           <td class="lbl">Descripción:</td>
@@ -2053,14 +2067,18 @@
       document.getElementById("d_pcompra").innerText = `${parseFloat(monedaSeleccionada.precioCompra !== undefined && monedaSeleccionada.precioCompra !== "" ? monedaSeleccionada.precioCompra : 2).toFixed(2)} €`;
       document.getElementById("d_vreal").innerText = `${parseFloat(monedaSeleccionada.valorReal || 2).toFixed(2)} €`;
       document.getElementById("d_vest").innerText = `${parseFloat(monedaSeleccionada.valorEstimado || 2).toFixed(2)} €`;
+      const tiradaNum = Number(monedaSeleccionada.tirada);
+      document.getElementById("d_tirada").innerText = (monedaSeleccionada.tirada && !isNaN(tiradaNum)) ? tiradaNum.toLocaleString('es-ES') + " uds." : (monedaSeleccionada.tirada || "No registrada");
       document.getElementById("d_desc").innerText = monedaSeleccionada.descripcion || "Sin descripción";
       document.getElementById("d_obs").innerText = monedaSeleccionada.observaciones || "Sin observaciones";
 
       document.getElementById("modalDetalle").style.display = "flex";
+      document.body.style.overflow = "hidden";
     }
 
     function cerrarModalDetalleDirecto() {
       document.getElementById("modalDetalle").style.display = "none";
+      document.body.style.overflow = "";
     }
 
     function cerrarModalDetalle(e) {
@@ -2093,6 +2111,7 @@
       actualizarSelectCategorias(monedaSeleccionada.categoria || "");
       document.getElementById("f_cat_nueva").value = "";
       document.getElementById("f_fecha_adq").value = monedaSeleccionada.fechaAdquisicion || "";
+      document.getElementById("f_tirada").value = monedaSeleccionada.tirada || "";
       document.getElementById("f_desc").value = monedaSeleccionada.descripcion || "";
       document.getElementById("f_obs").value = monedaSeleccionada.observaciones || "";
 
@@ -2409,7 +2428,8 @@
         valorEstimado: document.getElementById("f_vest").value || document.getElementById("f_vreal").value,
         estado: document.getElementById("f_estado").value,
         categoria: getCategoriaFormulario(),
-        fechaAdquisicion: document.getElementById("f_fecha_adq").value
+        fechaAdquisicion: document.getElementById("f_fecha_adq").value,
+        tirada: document.getElementById("f_tirada").value.trim()
       };
 
       if (monedaEnEdicionId) {
