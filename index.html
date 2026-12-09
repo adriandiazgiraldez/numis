@@ -165,6 +165,20 @@
       filter: brightness(1.1);
     }
 
+    @keyframes iosJiggle {
+      0%, 100% { transform: rotate(-1.2deg); }
+      50% { transform: rotate(1.2deg); }
+    }
+    .blister-grid.jiggle-mode .coin-holder:not(.empty-slot) {
+      animation: iosJiggle 0.24s infinite ease-in-out;
+      cursor: grabbing !important;
+    }
+    .coin-holder.drag-over-target {
+      border: 2px dashed #1e3a8a !important;
+      background: #dbeafe !important;
+      transform: scale(1.03);
+    }
+
     @media (max-width: 768px) {
       .blister-corner, .blister-col-header, .blister-row-label, .coin-holder.empty-slot {
         display: none !important;
@@ -1810,6 +1824,7 @@
        CARGA Y SINCRONIZACIÓN DE DATOS
     ========================================================== */
     async function cargarDatos(silencioso = false) {
+      if (silencioso && dragActivo) return;
       const loading = document.getElementById("loading");
       const bar = document.getElementById("loadingBar");
       const pct = document.getElementById("loadingPct");
@@ -1841,7 +1856,7 @@
             ordenarInventarioPorSignatura();
             localStorage.setItem("numis_cache", JSON.stringify(inventario));
             actualizarSelectCategorias();
-            filtrarMonedas();
+            filtrarMonedas(silencioso);
             verificarSignaturaDuplicada();
           }
         }
@@ -1853,7 +1868,7 @@
             inventario = JSON.parse(cache);
             ordenarInventarioPorSignatura();
             actualizarSelectCategorias();
-            filtrarMonedas();
+            filtrarMonedas(silencioso);
             verificarSignaturaDuplicada();
           }
         }
@@ -1870,13 +1885,31 @@
       const grid = document.getElementById("gridContainer");
       const totalMonedas = inventario.length;
       const totalFiltradas = lista.length;
-      const totalPaginas = Math.ceil(totalFiltradas / MONEDAS_POR_PAGINA) || 1;
+      const hayFiltroOBusqueda = document.getElementById("searchInput").value.trim() !== "" || Object.values(filtrosActivos).some(v => v !== "");
+
+      let maxHoja = 1;
+      if (!hayFiltroOBusqueda) {
+        lista.forEach(m => {
+          const matchH = (m.signatura || "").trim().match(/^(\d{1,2})-/);
+          if (matchH) {
+            const h = parseInt(matchH[1], 10);
+            if (h > maxHoja) maxHoja = h;
+          }
+        });
+      }
+
+      const totalPaginas = hayFiltroOBusqueda
+        ? (Math.ceil(totalFiltradas / MONEDAS_POR_PAGINA) || 1)
+        : Math.max(Math.ceil(totalFiltradas / MONEDAS_POR_PAGINA) || 1, maxHoja);
 
       if (paginaActual > totalPaginas) paginaActual = totalPaginas;
 
       const inicio = (paginaActual - 1) * MONEDAS_POR_PAGINA;
       const fin = inicio + MONEDAS_POR_PAGINA;
-      const monedasPagina = lista.slice(inicio, fin);
+      const hojaStrPag = String(paginaActual).padStart(2, '0');
+      const monedasPagina = hayFiltroOBusqueda
+        ? lista.slice(inicio, fin)
+        : lista.filter(m => (m.signatura || "").trim().startsWith(hojaStrPag + "-"));
 
       // Actualizar información superior de paginación
       const txtPag = document.getElementById("txtPaginaActual");
@@ -1956,13 +1989,18 @@
           grid.appendChild(rowLabel);
         }
 
-        const m = monedasPagina[idx];
+        const filaL = letrasFilas[Math.floor(idx / 4)];
+        const colN = (idx % 4) + 1;
+        const sigHueco = `${hojaStr}-${filaL}/${colN}`;
+
+        const m = hayFiltroOBusqueda
+          ? monedasPagina[idx]
+          : lista.find(item => (item.signatura || "").trim().toUpperCase() === sigHueco);
+
         if (!m) {
-          const filaL = letrasFilas[Math.floor(idx / 4)];
-          const colN = (idx % 4) + 1;
-          const sigHueco = `${hojaStr}-${filaL}/${colN}`;
           const emptyCard = document.createElement("div");
           emptyCard.className = "coin-holder empty-slot";
+          emptyCard.dataset.sig = sigHueco;
           emptyCard.innerHTML = `
             <span class="empty-slot-text">Sin moneda</span>
             <button type="button" class="btn-add-slot" onclick="abrirModalConSignatura('${hojaStr}', '${filaL}', '${colN}')" title="Añadir en ${sigHueco}">+</button>
@@ -1976,7 +2014,14 @@
 
         const card = document.createElement("div");
         card.className = "coin-holder";
+        card.dataset.sig = m.signatura || sigHueco;
+        card.dataset.id = m.id || m.signatura;
+        card.onmousedown = (e) => iniciarPulsacionLarga(e, card, m);
         card.onclick = (e) => {
+          if (ignorarProximoClick) {
+            ignorarProximoClick = false;
+            return;
+          }
           verDetalleMoneda(m.id || m.signatura);
         };
 
@@ -2083,7 +2128,7 @@
       filtrarMonedas();
     }
 
-    function filtrarMonedas() {
+    function filtrarMonedas(mantenerPagina = false) {
       const q = normalizeText(document.getElementById("searchInput").value);
       document.getElementById("clearBtn").style.display = q ? "block" : "none";
 
@@ -2104,7 +2149,7 @@
 
         return coincideTexto && coincideAno && coincidePais && coincideEstado && coincideCat && coincideFecha;
       });
-      paginaActual = 1;
+      if (!mantenerPagina) paginaActual = 1;
       renderizar(filtrados);
     }
 
@@ -2120,8 +2165,8 @@
 
     // Mostrar/ocultar botón Limpiar automáticamente cuando haya texto o filtros activos
     const _filtrarOriginal = filtrarMonedas;
-    filtrarMonedas = function() {
-      _filtrarOriginal();
+    filtrarMonedas = function(mantenerPagina = false) {
+      _filtrarOriginal(mantenerPagina);
       const q = document.getElementById("searchInput").value.trim();
       const hayFiltro = Object.values(filtrosActivos).some(v => v !== "");
       const btnLimpiar = document.getElementById("btnLimpiarTodo");
@@ -2299,6 +2344,136 @@
 
     function cerrarZoomImagen() {
       document.getElementById("imgZoomModal").style.display = "none";
+    }
+
+    let dragTimer = null;
+    let dragActivo = false;
+    let dragMoneda = null;
+    let dragGhost = null;
+    let dragScrollInterval = null;
+    let ignorarProximoClick = false;
+
+    function iniciarPulsacionLarga(e, card, moneda) {
+      if (window.innerWidth <= 768 || e.button !== 0) return;
+      clearTimeout(dragTimer);
+      const startX = e.clientX;
+      const startY = e.clientY;
+
+      const cancelarSiMueveAntes = (ev) => {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 8) {
+          limpiarPreDrag();
+        }
+      };
+      const limpiarPreDrag = () => {
+        clearTimeout(dragTimer);
+        document.removeEventListener("mousemove", cancelarSiMueveAntes);
+        document.removeEventListener("mouseup", limpiarPreDrag);
+      };
+
+      document.addEventListener("mousemove", cancelarSiMueveAntes);
+      document.addEventListener("mouseup", limpiarPreDrag);
+
+      dragTimer = setTimeout(() => {
+        document.removeEventListener("mousemove", cancelarSiMueveAntes);
+        document.removeEventListener("mouseup", limpiarPreDrag);
+        activarModoArrastre(e, card, moneda);
+      }, 1000);
+    }
+
+    function activarModoArrastre(e, card, moneda) {
+      dragActivo = true;
+      dragMoneda = moneda;
+      ignorarProximoClick = true;
+
+      const grid = document.getElementById("gridContainer");
+      if (grid) grid.classList.add("jiggle-mode");
+
+      // Crear clon flotante que sigue al ratón
+      const rect = card.getBoundingClientRect();
+      dragGhost = card.cloneNode(true);
+      dragGhost.style.position = "fixed";
+      dragGhost.style.left = rect.left + "px";
+      dragGhost.style.top = rect.top + "px";
+      dragGhost.style.width = rect.width + "px";
+      dragGhost.style.height = rect.height + "px";
+      dragGhost.style.zIndex = "9999";
+      dragGhost.style.pointerEvents = "none";
+      dragGhost.style.opacity = "0.9";
+      dragGhost.style.transform = "scale(1.05)";
+      dragGhost.style.boxShadow = "0 18px 36px rgba(0,0,0,0.35)";
+      document.body.appendChild(dragGhost);
+
+      card.style.opacity = "0.35";
+
+      const moverArrastre = (ev) => {
+        if (!dragActivo || !dragGhost) return;
+        dragGhost.style.left = (ev.clientX - rect.width / 2) + "px";
+        dragGhost.style.top = (ev.clientY - rect.height / 2) + "px";
+
+        // Auto-scroll si el ratón está cerca del borde superior o inferior
+        clearInterval(dragScrollInterval);
+        if (ev.clientY > window.innerHeight - 80) {
+          dragScrollInterval = setInterval(() => window.scrollBy(0, 14), 20);
+        } else if (ev.clientY < 80) {
+          dragScrollInterval = setInterval(() => window.scrollBy(0, -14), 20);
+        }
+
+        // Resaltar cuadro destino
+        document.querySelectorAll(".drag-over-target").forEach(el => el.classList.remove("drag-over-target"));
+        const elemDebajo = document.elementFromPoint(ev.clientX, ev.clientY);
+        const targetCard = elemDebajo ? elemDebajo.closest(".coin-holder") : null;
+        if (targetCard && targetCard !== card) {
+          targetCard.classList.add("drag-over-target");
+        }
+      };
+
+      const soltarArrastre = async (ev) => {
+        if (!dragActivo) return;
+        dragActivo = false;
+        clearInterval(dragScrollInterval);
+        document.removeEventListener("mousemove", moverArrastre);
+        document.removeEventListener("mouseup", soltarArrastre);
+
+        if (grid) grid.classList.remove("jiggle-mode");
+        if (dragGhost) { dragGhost.remove(); dragGhost = null; }
+        card.style.opacity = "";
+        document.querySelectorAll(".drag-over-target").forEach(el => el.classList.remove("drag-over-target"));
+
+        const elemDebajo = document.elementFromPoint(ev.clientX, ev.clientY);
+        const targetCard = elemDebajo ? elemDebajo.closest(".coin-holder") : null;
+        const nuevaSig = targetCard ? targetCard.dataset.sig : null;
+        const viejaSig = dragMoneda.signatura;
+
+        if (nuevaSig && viejaSig && nuevaSig !== viejaSig) {
+          const updates = [];
+          const otraMoneda = inventario.find(m => m.signatura === nuevaSig && m.id !== dragMoneda.id);
+          if (otraMoneda) {
+            otraMoneda.signatura = viejaSig;
+            updates.push({ id: otraMoneda.id, signatura: viejaSig });
+          }
+          dragMoneda.signatura = nuevaSig;
+          updates.push({ id: dragMoneda.id, signatura: nuevaSig });
+
+          const pagFija = paginaActual;
+          ordenarInventarioPorSignatura();
+          localStorage.setItem("numis_cache", JSON.stringify(inventario));
+          paginaActual = pagFija;
+          renderizar(inventario);
+
+          try {
+            await fetch(SCRIPT_URL, {
+              method: "POST",
+              body: JSON.stringify({ action: "updateSignatures", updates })
+            });
+          } catch (err) {
+            console.error("Error al actualizar signatura:", err);
+          }
+        }
+        setTimeout(() => { ignorarProximoClick = false; }, 100);
+      };
+
+      document.addEventListener("mousemove", moverArrastre);
+      document.addEventListener("mouseup", soltarArrastre);
     }
 
     function abrirModalConSignatura(hoja, fila, col) {
