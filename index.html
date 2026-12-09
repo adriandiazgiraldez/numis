@@ -128,8 +128,45 @@
       user-select: none;
     }
 
+    .coin-holder.empty-slot {
+      background: rgba(255, 255, 255, 0.35);
+      border: 2px dashed #94a3b8;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.05);
+      justify-content: center;
+      gap: 14px;
+      cursor: default;
+    }
+    .coin-holder.empty-slot:hover {
+      transform: none;
+      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.05);
+    }
+    .empty-slot-text {
+      color: #64748b;
+      font-weight: 700;
+      font-size: 0.95rem;
+      user-select: none;
+    }
+    .btn-add-slot {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .btn-add-slot:hover {
+      filter: brightness(1.1);
+    }
+
     @media (max-width: 768px) {
-      .blister-corner, .blister-col-header, .blister-row-label {
+      .blister-corner, .blister-col-header, .blister-row-label, .coin-holder.empty-slot {
         display: none !important;
       }
     }
@@ -311,6 +348,7 @@
       .blister-grid {
         display: flex;
         flex-direction: column;
+        align-items: stretch;
         background: transparent;
         padding: 0;
         gap: 10px;
@@ -318,6 +356,7 @@
       }
 
       .coin-holder {
+        width: 100%;
         flex-direction: row;
         aspect-ratio: auto;
         border-radius: 8px;
@@ -1907,14 +1946,31 @@
         [1, 2, 3, 4].map(n => `<div class="blister-col-header">${n}</div>`).join("");
 
       const letrasFilas = ['A', 'B', 'C', 'D', 'E'];
+      const hojaStr = String(paginaActual).padStart(2, '0');
 
-      monedasPagina.forEach((m, idx) => {
+      for (let idx = 0; idx < 20; idx++) {
         if (idx % 4 === 0) {
           const rowLabel = document.createElement("div");
           rowLabel.className = "blister-row-label";
           rowLabel.innerText = letrasFilas[Math.floor(idx / 4)] || "";
           grid.appendChild(rowLabel);
         }
+
+        const m = monedasPagina[idx];
+        if (!m) {
+          const filaL = letrasFilas[Math.floor(idx / 4)];
+          const colN = (idx % 4) + 1;
+          const sigHueco = `${hojaStr}-${filaL}/${colN}`;
+          const emptyCard = document.createElement("div");
+          emptyCard.className = "coin-holder empty-slot";
+          emptyCard.innerHTML = `
+            <span class="empty-slot-text">Sin moneda</span>
+            <button type="button" class="btn-add-slot" onclick="abrirModalConSignatura('${hojaStr}', '${filaL}', '${colN}')" title="Añadir en ${sigHueco}">+</button>
+          `;
+          grid.appendChild(emptyCard);
+          continue;
+        }
+
         const flag = getFlagSvg(m.pais);
         const fotoSrc = normalizarUrlFoto(m.foto);
 
@@ -1961,7 +2017,7 @@
           </div>
         `;
         grid.appendChild(card);
-      });
+      }
     }
 
     let filtrosActivos = { ano: "", pais: "", estado: "", cat: "", fecha: "" };
@@ -2243,6 +2299,14 @@
 
     function cerrarZoomImagen() {
       document.getElementById("imgZoomModal").style.display = "none";
+    }
+
+    function abrirModalConSignatura(hoja, fila, col) {
+      abrirModal();
+      document.getElementById("sig_hoja").value = hoja;
+      document.getElementById("sig_fila").innerText = fila;
+      document.getElementById("sig_col").innerText = col;
+      verificarSignaturaDuplicada();
     }
 
     function abrirModal() {
