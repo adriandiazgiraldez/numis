@@ -1244,7 +1244,10 @@
               </div>
               <div class="form-group" style="flex:1;">
                 <label style="min-height:30px; display:flex; align-items:flex-end;">Valor Est. (€):</label>
-                <input type="number" id="f_vest" inputmode="decimal" step="0.01" placeholder="">
+                <div style="display:flex; gap:4px;">
+                  <input type="number" id="f_vest" inputmode="decimal" step="0.01" placeholder="">
+                  <button type="button" id="btnEstimarIA" onclick="estimarValorConIA()" title="Estimar valor con IA" style="background:#1e3a8a; color:#fff; border:none; border-radius:8px; padding:0 10px; height:42px; cursor:pointer; font-size:1rem; flex-shrink:0;">✨</button>
+                </div>
               </div>
             </div>
 
@@ -2775,6 +2778,48 @@
         console.error("Error al sincronizar con Apps Script:", err);
       } finally {
         btn.innerText = "Guardar";
+        btn.disabled = false;
+      }
+    }
+
+    async function estimarValorConIA() {
+      const titulo = document.getElementById("f_titulo").value.trim();
+      if (!titulo) {
+        alert("Escribe primero el título de la moneda para poder estimar su valor.");
+        return;
+      }
+
+      const btn = document.getElementById("btnEstimarIA");
+      const selPais = document.getElementById("f_pais");
+      const paisTexto = selPais.options[selPais.selectedIndex].text;
+      const ano = document.getElementById("f_ano").value;
+      const estado = document.getElementById("f_estado").value;
+
+      btn.innerText = "⏳";
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            action: "estimate",
+            titulo: titulo,
+            pais: paisTexto,
+            ano: ano,
+            estado: estado
+          })
+        });
+        const data = await res.json();
+        if (data.precio) {
+          document.getElementById("f_vest").value = data.precio;
+        } else {
+          alert("No se pudo obtener una estimación:\n" + (data.error || JSON.stringify(data)));
+        }
+      } catch (err) {
+        console.error("Error estimando valor:", err);
+        alert("Error de conexión al estimar el valor.");
+      } finally {
+        btn.innerText = "✨";
         btn.disabled = false;
       }
     }
