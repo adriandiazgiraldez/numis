@@ -104,15 +104,34 @@
       padding: 0 12px;
     }
 
-    /* VISTA ESCRITORIO: Blíster clasificador (4 Columnas) */
+    /* VISTA ESCRITORIO: Blíster clasificador (4 Columnas + guía filas/columnas) */
     .blister-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 38px repeat(4, 1fr);
       gap: 16px;
       background: #e2e8f0;
-      padding: 20px;
+      padding: 16px 20px 20px 12px;
       border-radius: 12px;
       box-shadow: inset 0 2px 8px rgba(0,0,0,0.08);
+      align-items: center;
+    }
+
+    .blister-col-header, .blister-row-label {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #1e3a8a;
+      -webkit-text-stroke: 1px #ffffff;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.22);
+      user-select: none;
+    }
+
+    @media (max-width: 768px) {
+      .blister-corner, .blister-col-header, .blister-row-label {
+        display: none !important;
+      }
     }
 
     .coin-holder {
@@ -1734,9 +1753,11 @@
       });
 
       if (existe) {
-        container.classList.add("error-duplicado");
+        container.classList.remove("error-duplicado");
+        errorMsg.style.color = "#2563eb";
+        errorMsg.innerText = "ℹ️ Posición ocupada: al guardar se desplazará automáticamente el resto.";
         errorMsg.style.display = "block";
-        btnGuardar.disabled = true;
+        btnGuardar.disabled = false;
         return true;
       } else {
         container.classList.remove("error-duplicado");
@@ -1881,7 +1902,19 @@
         return;
       }
 
-      monedasPagina.forEach((m) => {
+      // Cabeceras de columnas (1, 2, 3, 4)
+      grid.innerHTML = `<div class="blister-corner"></div>` +
+        [1, 2, 3, 4].map(n => `<div class="blister-col-header">${n}</div>`).join("");
+
+      const letrasFilas = ['A', 'B', 'C', 'D', 'E'];
+
+      monedasPagina.forEach((m, idx) => {
+        if (idx % 4 === 0) {
+          const rowLabel = document.createElement("div");
+          rowLabel.className = "blister-row-label";
+          rowLabel.innerText = letrasFilas[Math.floor(idx / 4)] || "";
+          grid.appendChild(rowLabel);
+        }
         const flag = getFlagSvg(m.pais);
         const fotoSrc = normalizarUrlFoto(m.foto);
 
@@ -2118,6 +2151,7 @@
       document.querySelector("#modalMoneda h3").innerText = "Modificar Moneda";
       document.getElementById("btnGuardar").innerText = "Actualizar";
       document.getElementById("modalMoneda").style.display = "flex";
+      document.body.style.overflow = "hidden";
 
       verificarSignaturaDuplicada();
     }
@@ -2230,12 +2264,14 @@
       document.getElementById("sig_col").innerText = sigAuto.col;
 
       document.getElementById("modalMoneda").style.display = "flex";
+      document.body.style.overflow = "hidden";
       verificarSignaturaDuplicada();
     }
 
     function cerrarModal() { 
       monedaEnEdicionId = null;
       document.getElementById("modalMoneda").style.display = "none";
+      document.body.style.overflow = "";
       document.getElementById("coinForm").reset();
       document.getElementById("f_fecha_adq").value = "";
       imagenBase64 = "";
@@ -2401,19 +2437,44 @@
       }
     }
 
+    function sigAIndice(sig) {
+      const m = (sig || "").trim().match(/^(\d{1,2})-([A-E])\/([1-4])$/i);
+      if (!m) return -1;
+      const filas = ['A', 'B', 'C', 'D', 'E'];
+      return (parseInt(m[1], 10) - 1) * 20 + filas.indexOf(m[2].toUpperCase()) * 4 + (parseInt(m[3], 10) - 1);
+    }
+
+    function indiceASig(idx) {
+      const filas = ['A', 'B', 'C', 'D', 'E'];
+      const hoja = Math.floor(idx / 20) + 1;
+      const resto = idx % 20;
+      const fila = filas[Math.floor(resto / 4)];
+      const col = (resto % 4) + 1;
+      return `${String(hoja).padStart(2, '0')}-${fila}/${col}`;
+    }
+
     async function guardarMoneda(e) {
       e.preventDefault();
-
-      if (verificarSignaturaDuplicada()) {
-        alert("No se puede guardar: la signatura indicada ya existe en el catálogo.");
-        return;
-      }
 
       const btn = document.getElementById("btnGuardar");
       btn.innerText = "Guardando...";
       btn.disabled = true;
 
       const signaturaFinal = getSignaturaActual();
+      const idxNuevo = sigAIndice(signaturaFinal);
+      const actualizacionesSig = [];
+
+      // Si la posición está ocupada, desplazamos +1 todas las monedas posteriores
+      if (idxNuevo !== -1 && verificarSignaturaDuplicada()) {
+        inventario.forEach(m => {
+          if (monedaEnEdicionId && (m.id === monedaEnEdicionId || m.signatura === monedaEnEdicionId)) return;
+          const idxM = sigAIndice(m.signatura);
+          if (idxM >= idxNuevo) {
+            m.signatura = indiceASig(idxM + 1);
+            actualizacionesSig.push({ id: m.id, signatura: m.signatura });
+          }
+        });
+      }
 
       const nuevaMoneda = {
         signatura: signaturaFinal,
@@ -2452,6 +2513,12 @@
       cerrarModal();
 
       try {
+        if (actualizacionesSig.length > 0) {
+          await fetch(SCRIPT_URL, {
+            method: "POST",
+            body: JSON.stringify({ action: "updateSignatures", updates: actualizacionesSig })
+          });
+        }
         await fetch(SCRIPT_URL, {
           method: "POST",
           body: JSON.stringify(nuevaMoneda)
